@@ -14,4 +14,7 @@ wheels/
 
 # CSV
 *.csv
+
+# Generation output
+output/
 /graphify-out
