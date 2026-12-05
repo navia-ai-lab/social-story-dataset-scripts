@@ -92,6 +92,7 @@ def generate_profiles(
     total: int,
     constraints: LearnerProfileConstraints | None = None,
     log: Callable[[str], None] = log_to_stderr,
+    on_rejected: Callable[[LearnerProfile], None] | None = None,
 ) -> list[LearnerProfile]:
     fixed = constraints.fixed_values() if constraints else {}
     collected: list[LearnerProfile] = []
@@ -119,6 +120,8 @@ def generate_profiles(
             mismatches = mismatched_fields(profile, fixed)
             if mismatches:
                 rejected_fields.update(mismatches)
+                if on_rejected:
+                    on_rejected(profile)
             else:
                 accepted.append(profile)
         collected.extend(accepted[:batch_size])
