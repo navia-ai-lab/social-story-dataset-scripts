@@ -21,3 +21,11 @@ generate_learner_profile = "fabula_dataset.scripts.learner_profile.generate_prof
 [build-system]
 requires = ["uv_build>=0.12.21,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.poe.tasks]
+learner-profile-streamlit = "streamlit run src/fabula_dataset/experiments/controlled-learner-profile-generation/app.py"
+
+[dependency-groups]
+dev = [
+    "poethepoet>=0.49.0",
+]
