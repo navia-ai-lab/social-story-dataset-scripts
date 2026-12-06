@@ -13,6 +13,8 @@ OUTPUT_DIR = Path("output")
 FROM_OUTPUT = "From output/"
 UPLOAD = "Upload a file"
 MAX_BARS = 10
+BAR_HEIGHT = 28
+AXIS_ALLOWANCE = 60
 
 REQUESTED_COLOUR = "#f28e2b"
 GENERATED_COLOUR = "#4c78a8"
@@ -88,7 +90,9 @@ def bar_chart(
             color=colour,
             tooltip=["value", "count"],
         )
-        .properties(height=max(50, 26 * len(counts)))
+        # Streamlit fits the whole chart (axis and padding included) into this height,
+        # so leave room for the x axis on top of the bars themselves.
+        .properties(height=AXIS_ALLOWANCE + BAR_HEIGHT * len(counts))
     )
     st.altair_chart(chart, width="stretch")
 
