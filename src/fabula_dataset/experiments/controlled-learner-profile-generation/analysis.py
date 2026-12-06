@@ -82,19 +82,39 @@ def field_values(profile: dict, field: str) -> list[str]:
     return sorted({item.strip().casefold() for item in items}) or [NOT_SET]
 
 
-def distribution(profiles: list[dict], field: str) -> pd.DataFrame:
+def distribution(
+    profiles: list[dict], field: str, requested: set[str] | None = None
+) -> pd.DataFrame:
+    """Value counts for a field. `requested` marks the values that were asked for."""
     counts = Counter(v for p in profiles for v in field_values(p, field))
-    return pd.DataFrame(counts.most_common(), columns=["value", "count"])
+    frame = pd.DataFrame(counts.most_common(), columns=["value", "count"])
+    frame["requested"] = frame["value"].str.casefold().isin(requested or set())
+    return frame
+
+
+FIELD_GROUPS = {
+    "Demographics": SCALAR_FIELDS[:3],
+    "Communication": [*SCALAR_FIELDS[3:], "communicationModality"],
+    "Sensory profile": SENSORY_FIELDS,
+    "Languages and environments": [
+        "primaryLanguage",
+        "secondaryLanguage",
+        "primaryEnvironment",
+        "secondaryEnvironment",
+    ],
+    "Interests and preferences": [
+        "interests",
+        "reinforcers",
+        "preferredFoods",
+        "preferredActivities",
+    ],
+    "Sensory details": SENSORY_DETAIL_FIELDS,
+    "People": list(PEOPLE_FIELDS),
+}
 
 
 def all_fields() -> list[str]:
-    return [
-        *SCALAR_FIELDS,
-        *SENSORY_FIELDS,
-        *LIST_FIELDS,
-        *SENSORY_DETAIL_FIELDS,
-        *PEOPLE_FIELDS,
-    ]
+    return [f for fields in FIELD_GROUPS.values() for f in fields]
 
 
 def controlled_values(constraints: dict) -> dict[str, str]:
@@ -110,14 +130,19 @@ def controlled_values(constraints: dict) -> dict[str, str]:
     return flat
 
 
-def matches_request(profile: dict, field: str, constraints: dict) -> bool:
-    actual = {v.casefold() for v in field_values(profile, field)}
+def requested_items(field: str, constraints: dict) -> set[str]:
+    """The requested value(s) for a controlled field, lowercased."""
     if field.startswith("sensoryProfile."):
         expected = [constraints["sensoryProfile"][field.split(".", 1)[1]]]
     else:
         value = constraints[field]
         expected = value if isinstance(value, list) else [str(value)]
-    return actual == {v.strip().casefold() for v in expected}
+    return {v.strip().casefold() for v in expected}
+
+
+def matches_request(profile: dict, field: str, constraints: dict) -> bool:
+    actual = {v.casefold() for v in field_values(profile, field)}
+    return actual == requested_items(field, constraints)
 
 
 def compliance(
