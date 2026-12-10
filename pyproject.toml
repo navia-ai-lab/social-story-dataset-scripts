@@ -24,6 +24,7 @@ build-backend = "uv_build"
 
 [tool.poe.tasks]
 learner-profile-streamlit = "streamlit run src/fabula_dataset/experiments/controlled-learner-profile-generation/app.py"
+controlled-learner-generation = "python -m fabula_dataset.scripts.learner_profile.controlled_learner_generation_task"
 
 [dependency-groups]
 dev = [
