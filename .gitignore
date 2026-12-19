@@ -18,3 +18,5 @@ wheels/
 # Generation output
 output/
 /graphify-out
+
+**.jsonl
