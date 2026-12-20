@@ -27,6 +27,7 @@ build-backend = "uv_build"
 learner-profile-streamlit = "streamlit run src/fabula_dataset/experiments/controlled-learner-profile-generation/app.py"
 controlled-learner-generation = "python -m fabula_dataset.scripts.learner_profile.controlled_learner_generation_task"
 scenario-seeds = "python -m fabula_dataset.scripts.social_stories.create_scenarios.generate_scenario_seeds"
+scenarios = "python -m fabula_dataset.scripts.social_stories.create_scenarios.generate_scenarios"
 
 [dependency-groups]
 dev = [
