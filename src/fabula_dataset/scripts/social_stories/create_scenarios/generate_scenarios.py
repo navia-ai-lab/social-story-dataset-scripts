@@ -1,12 +1,19 @@
+import argparse
 import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from openai import BaseModel
+from pydantic import BaseModel
 
 from fabula_dataset.scripts.social_stories.create_scenarios.seed_checks import (
     target_notes,
 )
-from fabula_dataset.scripts.social_stories.create_scenarios.types import Scenario, Seed
+from fabula_dataset.scripts.social_stories.create_scenarios.types import (
+    Scenario,
+    Seed,
+    StoryTarget,
+    Taxonomy,
+)
 from fabula_dataset.scripts.social_stories.create_scenarios.utils import load_taxonomy
 from fabula_dataset.utils import load_jsonl
 from fabula_dataset.wrapper import call_llm
@@ -109,56 +116,104 @@ def generate(prompt: str) -> ScenarioResponse | None:
     return None
 
 
+def build_prompt(
+    seed: Seed,
+    taxonomy: Taxonomy,
+    targets: dict[str, StoryTarget],
+    skill_names: dict[str, str],
+) -> str:
+    target = targets.get(seed.story_target_id)
+    if target is None:
+        raise SystemExit(f"seed {seed.id}: unknown story target {seed.story_target_id}")
+
+    skill_ids = target.assessment_skills.core + target.assessment_skills.supporting
+    return SEED_TO_SCENARIO_PROMPT.format(
+        target_name=target.name,
+        group=target.group,
+        skills="; ".join(skill_names[s] for s in skill_ids if s in skill_names)
+        or "not specified",
+        min_age=seed.min_age,
+        max_age=seed.max_age,
+        setting=seed.setting,
+        partner=seed.partner or "none",
+        notes=seed.notes or target_notes(target, taxonomy) or "none",
+        review_reason=seed.review_reason or "none",
+    )
+
+
+def drop_partial_last_line(path: Path) -> None:
+    """Truncate a half-written last line (from a killed run) so appends start on a fresh line."""
+    if not path.exists():
+        return
+    with path.open("rb+") as f:
+        data = f.read()
+        if data and not data.endswith(b"\n"):
+            cut = data.rfind(b"\n") + 1  # 0 if the file has no complete line at all
+            print(f"dropping half-written last line in {path} ({len(data) - cut} bytes)")
+            f.truncate(cut)
+
+
+def read_done(path: Path) -> set[str]:
+    """Seed ids that already have a scenario."""
+    done: set[str] = set()
+    if path.exists():
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                try:
+                    done.add(json.loads(line)["seed_id"])
+                except (json.JSONDecodeError, KeyError):
+                    pass
+    return done
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Generate scenarios from validated seeds.")
+    parser.add_argument("--workers", type=int, default=8, help="parallel LLM calls")
+    args = parser.parse_args()
+
     seeds = load_jsonl(SEEDS_PATH, Seed)
     taxonomy = load_taxonomy(TAXONOMY_PATH)
     skill_names = {s.id: s.name for s in taxonomy.assessment_skills}
     targets = {t.id: t for t in taxonomy.story_targets}
 
-    done = set()
-    if OUT_PATH.exists():
-        with OUT_PATH.open(encoding="utf-8") as f:
-            done = {json.loads(line)["seed_id"] for line in f if line.strip()}
+    drop_partial_last_line(OUT_PATH)
+    done = read_done(OUT_PATH)
     todo = [s for s in seeds if s.id not in done]
+    # Build every prompt up front so a seed/taxonomy mismatch fails before any API call.
+    prompts = {s.id: build_prompt(s, taxonomy, targets, skill_names) for s in todo}
+    print(f"{len(done)} done, {len(todo)} to go, {args.workers} workers")
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with OUT_PATH.open("a", encoding="utf-8") as out:
-        for i, seed in enumerate(todo, start=1):
-            target = targets.get(seed.story_target_id)
-            if target is None:
-                raise SystemExit(
-                    f"seed {seed.id}: unknown story target {seed.story_target_id}"
+    failed = 0
+    with (
+        OUT_PATH.open("a", encoding="utf-8") as out,
+        ThreadPoolExecutor(max_workers=args.workers) as pool,
+    ):
+        futures = {pool.submit(generate, prompts[s.id]): s for s in todo}
+        try:
+            for i, future in enumerate(as_completed(futures), start=1):
+                seed = futures[future]
+                response = future.result()
+                if response is None:
+                    failed += 1
+                    print(
+                        f"[{i}/{len(todo)}] {seed.id}: no scenario, will retry on the next run"
+                    )
+                    continue
+
+                scenario = Scenario(
+                    id=f"SC-{seed.id}", seed_id=seed.id, **response.model_dump()
                 )
+                # Only the main thread writes, so lines never interleave.
+                out.write(scenario.model_dump_json() + "\n")
+                out.flush()
+                print(f"[{i}/{len(todo)}] {seed.id}: ok")
+        except KeyboardInterrupt:
+            print("Interrupted: cancelling queued calls (in-flight ones may take a moment)...")
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
 
-            skill_ids = (
-                target.assessment_skills.core + target.assessment_skills.supporting
-            )
-            prompt = SEED_TO_SCENARIO_PROMPT.format(
-                target_name=target.name,
-                group=target.group,
-                skills="; ".join(skill_names[s] for s in skill_ids if s in skill_names)
-                or "not specified",
-                min_age=seed.min_age,
-                max_age=seed.max_age,
-                setting=seed.setting,
-                partner=seed.partner or "none",
-                notes=seed.notes or target_notes(target, taxonomy) or "none",
-                review_reason=seed.review_reason or "none",
-            )
-
-            response = generate(prompt)
-            if response is None:
-                print(
-                    f"[{i}/{len(todo)}] {seed.id}: no scenario, will retry on the next run"
-                )
-                continue
-
-            scenario = Scenario(
-                id=f"SC-{seed.id}", seed_id=seed.id, **response.model_dump()
-            )
-            out.write(scenario.model_dump_json() + "\n")
-            out.flush()
-            print(f"[{i}/{len(todo)}] {seed.id}: ok")
+    print(f"finished: {len(todo) - failed} written, {failed} failed (re-run to retry them)")
 
 
 if __name__ == "__main__":
