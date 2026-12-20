@@ -1,0 +1,2595 @@
+meta:
+  version: 0.1-draft
+  source: Baseline assessment skills.csv + gap situation domains
+  story_fit_values:
+    core: A story can directly target this skill.
+    supporting: Related to a story target but not its main point.
+    none: Not story material (language form, speech-motor, pre-academic, drill).
+  judge_criteria_from_assessment:
+  - 'Perspective-taking (TM-03) and understanding emotions (TM-01): every story should include perspective sentences,
+    not only stories targeting them.'
+  - Eye contact must never be presented as required.
+story_targets:
+- id: ST-ASK-01
+  name: Asking for what I want
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - MD-01
+    - MD-02
+    - MD-03
+    - MD-04
+    supporting:
+    - IV-05
+  min_level: 1
+  min_age: 3
+  max_age: 9
+  notes: 'Modality-aware: story must allow gesture, picture card or AAC as valid ways to ask.'
+- id: ST-ASK-02
+  name: Asking for help
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - MD-07
+    supporting:
+    - MD-09
+  min_level: 2
+  min_age: 3
+  max_age: 17
+- id: ST-ASK-03
+  name: Asking for a break
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - MD-08
+    supporting: []
+  min_level: 1
+  min_age: 3
+  max_age: 17
+- id: ST-ASK-04
+  name: Making a choice
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - IV-05
+    supporting: []
+  min_level: 2
+  min_age: 3
+  max_age: 9
+- id: ST-ASK-05
+  name: Asking questions to find out what is happening
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - MD-11
+    - MD-12
+    - MD-15
+    supporting:
+    - MD-13
+    - MD-14
+    - MD-16
+    - MD-17
+  min_level: 2
+  min_age: 6
+  max_age: 13
+  notes: Pairs well with transitions / changes in routine (asking 'when' and 'what next').
+- id: ST-ASK-06
+  name: Saying no or stop politely
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-21
+    supporting:
+    - MD-05
+  min_level: 3
+  min_age: 3
+  max_age: 17
+- id: ST-ASK-07
+  name: Telling someone I need the toilet
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - SH-01
+    supporting: []
+  min_level: 2
+  min_age: 3
+  max_age: 9
+- id: ST-ASK-08
+  name: Telling someone I am hungry or thirsty
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - SH-02
+    - SH-03
+    supporting: []
+  min_level: 1
+  min_age: 3
+  max_age: 9
+- id: ST-ASK-09
+  name: Telling someone when I am hurt or feel unwell
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - SH-04
+    supporting: []
+  min_level: 1
+  min_age: 3
+  max_age: 17
+- id: ST-ASK-10
+  name: Asking for my comfort item
+  group: Asking and telling
+  source: assessment
+  assessment_skills:
+    core:
+    - SH-05
+    supporting: []
+  min_level: 1
+  min_age: 3
+  max_age: 9
+- id: ST-SOC-01
+  name: Saying hello and goodbye
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-04
+    - SC-05
+    supporting:
+    - MI-01
+    - SC-26
+  min_level: 2
+  min_age: 3
+  max_age: 17
+  notes: Greeting form is a slot ({greeting}); waving, salaam, namaste etc. come from the profile.
+- id: ST-SOC-02
+  name: When someone calls my name
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - LR-01
+    supporting:
+    - SC-01
+  min_level: 1
+  min_age: 3
+  max_age: 9
+  notes: Do NOT require eye contact in the story; describe responding (turning, looking up, saying yes).
+- id: ST-SOC-03
+  name: Saying please and thank you
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-06
+    - SC-19
+    supporting: []
+  min_level: 2
+  min_age: 3
+  max_age: 13
+- id: ST-SOC-04
+  name: Asking permission
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-20
+    supporting: []
+  min_level: 3
+  min_age: 3
+  max_age: 17
+- id: ST-SOC-05
+  name: Getting someone's attention politely
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-24
+    supporting:
+    - MD-06
+  min_level: 3
+  min_age: 3
+  max_age: 17
+- id: ST-SOC-06
+  name: Giving and receiving compliments
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-07
+    - SC-08
+    supporting: []
+  min_level: 3
+  min_age: 6
+  max_age: 17
+- id: ST-SOC-07
+  name: Using the right voice volume
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - VO-01
+    - SC-25
+    supporting: []
+  min_level: 2
+  min_age: 3
+  max_age: 17
+- id: ST-SOC-08
+  name: Talking differently to different people
+  group: Social basics
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-23
+    supporting: []
+  min_level: 3
+  min_age: 10
+  max_age: 17
+  notes: Good place for culturally specific respect forms toward elders (via profile, not assumed).
+- id: ST-CON-01
+  name: Starting a conversation
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-09
+    - SC-03
+    - SC-18
+    supporting:
+    - SC-02
+  min_level: 2
+  min_age: 6
+  max_age: 17
+- id: ST-CON-02
+  name: Having a back-and-forth conversation
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-10
+    - SC-11
+    - SC-12
+    - SC-13
+    supporting:
+    - SC-14
+    - SC-15
+  min_level: 2
+  min_age: 6
+  max_age: 17
+- id: ST-CON-03
+  name: Telling someone about my day
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-17
+    - ND-03
+    supporting: []
+  min_level: 3
+  min_age: 6
+  max_age: 17
+- id: ST-CON-04
+  name: When someone asks about me
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - IV-03
+    - IV-04
+    supporting: []
+  min_level: 2
+  min_age: 3
+  max_age: 17
+  notes: 'For 10+ add a safety angle: which people it is OK to share personal details with.'
+- id: ST-CON-05
+  name: When I do not understand
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - MD-18
+    supporting: []
+  min_level: 3
+  min_age: 6
+  max_age: 17
+- id: ST-CON-06
+  name: When people do not understand me
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-16
+    - SC-22
+    supporting:
+    - AR-05
+    - FL-03
+  min_level: 3
+  min_age: 3
+  max_age: 17
+  notes: 'Sensitive for children with speech differences or who stutter: never frame speech as wrong. Therapist
+    review required.'
+- id: ST-CON-07
+  name: Listening to instructions
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - LR-02
+    - LR-03
+    - LR-04
+    supporting: []
+  min_level: 1
+  min_age: 3
+  max_age: 13
+- id: ST-CON-08
+  name: Answering when someone asks me a question
+  group: Conversation
+  source: assessment
+  assessment_skills:
+    core:
+    - LR-14
+    supporting:
+    - LR-15
+    - LR-16
+    - LR-17
+    - IV-12
+  min_level: 2
+  min_age: 3
+  max_age: 9
+  notes: 'Modality-aware: nodding, pointing or AAC count as answering.'
+- id: ST-UND-01
+  name: Naming my feelings
+  group: Understanding self and others
+  source: assessment
+  assessment_skills:
+    core:
+    - TC-17
+    supporting:
+    - TM-01
+  min_level: 3
+  min_age: 3
+  max_age: 17
+- id: ST-UND-02
+  name: Reading faces and body language
+  group: Understanding self and others
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-27
+    - SC-28
+    supporting: []
+  min_level: 2
+  min_age: 6
+  max_age: 17
+- id: ST-UND-03
+  name: Other people can think and feel differently from me
+  group: Understanding self and others
+  source: assessment
+  assessment_skills:
+    core:
+    - TM-03
+    - TM-02
+    supporting:
+    - TM-01
+  min_level: 3
+  min_age: 6
+  max_age: 17
+  notes: Perspective sentences belong in EVERY story; this target is for stories where it is the main point.
+- id: ST-UND-04
+  name: When people do not mean exactly what they say
+  group: Understanding self and others
+  source: assessment
+  assessment_skills:
+    core:
+    - SC-29
+    - SC-30
+    - SC-31
+    supporting: []
+  min_level: 3
+  min_age: 10
+  max_age: 17
+  notes: Idioms and jokes are language-specific; use slots or the profile's language.
+- id: ST-UND-05
+  name: When someone is not telling the truth
+  group: Understanding self and others
+  source: assessment
+  assessment_skills:
+    core:
+    - TM-04
+    supporting: []
+  min_level: 3
+  min_age: 10
+  max_age: 17
+  notes: Overlaps with safety (tricks, scams, online). Therapist review required.
+- id: ST-PLY-01
+  name: Showing people things I like
+  group: Play and sharing
+  source: assessment
+  assessment_skills:
+    core:
+    - JA-03
+    - JA-04
+    - JA-06
+    supporting:
+    - JA-05
+  min_level: 1
+  min_age: 3
+  max_age: 9
+- id: ST-PLY-02
+  name: Looking where someone points
+  group: Play and sharing
+  source: assessment
+  assessment_skills:
+    core:
+    - JA-01
+    supporting:
+    - JA-02
+  min_level: 1
+  min_age: 3
+  max_age: 5
+  notes: Weak story material; low priority.
+- id: ST-PLY-03
+  name: Playing together
+  group: Play and sharing
+  source: assessment
+  assessment_skills:
+    core:
+    - PL-07
+    supporting:
+    - PL-05
+    - PL-06
+  min_level: 3
+  min_age: 3
+  max_age: 13
+- id: ST-PLY-04
+  name: Taking turns in games
+  group: Play and sharing
+  source: assessment
+  assessment_skills:
+    core:
+    - PL-08
+    supporting:
+    - EC-05
+  min_level: 3
+  min_age: 3
+  max_age: 13
+- id: ST-PLY-05
+  name: Following game rules, winning and losing
+  group: Play and sharing
+  source: assessment
+  assessment_skills:
+    core:
+    - PL-09
+    supporting: []
+  min_level: 3
+  min_age: 6
+  max_age: 17
+- id: ST-PLY-06
+  name: Copying the teacher in group activities
+  group: Play and sharing
+  source: assessment
+  assessment_skills:
+    core:
+    - MI-01
+    supporting:
+    - MI-02
+  min_level: 1
+  min_age: 3
+  max_age: 5
+  notes: Circle time / group movement songs.
+- id: ST-TRN-01
+  name: When plans change
+  group: Transitions and changes in routine
+  source: gap
+  situation_domain: SD-TRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-TRN-02
+  name: Stopping a fun activity to do something else
+  group: Transitions and changes in routine
+  source: gap
+  situation_domain: SD-TRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-TRN-03
+  name: Starting at a new school or class
+  group: Transitions and changes in routine
+  source: gap
+  situation_domain: SD-TRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-TRN-04
+  name: Moving to a new home
+  group: Transitions and changes in routine
+  source: gap
+  situation_domain: SD-TRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-EMO-01
+  name: What I can do when I feel angry
+  group: Feelings and coping
+  source: gap
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-EMO-02
+  name: Feeling disappointed
+  group: Feelings and coping
+  source: gap
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-EMO-03
+  name: Waiting
+  group: Feelings and coping
+  source: gap
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-EMO-04
+  name: Making mistakes is OK
+  group: Feelings and coping
+  source: gap
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-EMO-05
+  name: Feeling worried about something new
+  group: Feelings and coping
+  source: gap
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SEN-01
+  name: Loud sounds
+  group: Sensory situations
+  source: gap
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SEN-02
+  name: Busy and crowded places
+  group: Sensory situations
+  source: gap
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SEN-03
+  name: Getting a haircut
+  group: Sensory situations
+  source: gap
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+- id: ST-SEN-04
+  name: Trying a new food
+  group: Sensory situations
+  source: gap
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+- id: ST-SEN-05
+  name: Wearing new or different clothes
+  group: Sensory situations
+  source: gap
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+- id: ST-DLY-01
+  name: Brushing my teeth
+  group: Daily living and self-care
+  source: gap
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: draft - needs therapist review
+- id: ST-DLY-02
+  name: Getting dressed
+  group: Daily living and self-care
+  source: gap
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: draft - needs therapist review
+- id: ST-DLY-03
+  name: Bath or shower time
+  group: Daily living and self-care
+  source: gap
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+- id: ST-DLY-04
+  name: Bedtime
+  group: Daily living and self-care
+  source: gap
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+- id: ST-DLY-05
+  name: Washing my hands
+  group: Daily living and self-care
+  source: gap
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: draft - needs therapist review
+- id: ST-HLT-01
+  name: Visiting the doctor
+  group: Health and therapy visits
+  source: gap
+  situation_domain: SD-HLT
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-HLT-02
+  name: Visiting the dentist
+  group: Health and therapy visits
+  source: gap
+  situation_domain: SD-HLT
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-HLT-03
+  name: Going to my therapy session
+  group: Health and therapy visits
+  source: gap
+  situation_domain: SD-HLT
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-COM-01
+  name: Going shopping
+  group: Community outings
+  source: gap
+  situation_domain: SD-COM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-COM-02
+  name: Eating at a restaurant
+  group: Community outings
+  source: gap
+  situation_domain: SD-COM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-COM-03
+  name: Travelling by {transport}
+  group: Community outings
+  source: gap
+  situation_domain: SD-COM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-COM-04
+  name: Going on a long journey
+  group: Community outings
+  source: gap
+  situation_domain: SD-COM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SCH-01
+  name: Working in a group
+  group: School and learning
+  source: gap
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SCH-02
+  name: When my usual teacher is away
+  group: School and learning
+  source: gap
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SCH-03
+  name: Tests and exams
+  group: School and learning
+  source: gap
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SCH-04
+  name: School events and assemblies
+  group: School and learning
+  source: gap
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SCH-05
+  name: Break time and lunch time
+  group: School and learning
+  source: gap
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-FAM-01
+  name: When guests visit our home
+  group: Family and home
+  source: gap
+  situation_domain: SD-FAM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-FAM-02
+  name: Sharing a room or space
+  group: Family and home
+  source: gap
+  situation_domain: SD-FAM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-FAM-03
+  name: A new baby in the family
+  group: Family and home
+  source: gap
+  situation_domain: SD-FAM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+- id: ST-FAM-04
+  name: Visiting relatives
+  group: Family and home
+  source: gap
+  situation_domain: SD-FAM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-FAM-05
+  name: When my caregiver goes out
+  group: Family and home
+  source: gap
+  situation_domain: SD-FAM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: draft - needs therapist review
+- id: ST-FRN-01
+  name: Making a friend
+  group: Friendship and peers
+  source: gap
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-FRN-02
+  name: When someone does not want to play
+  group: Friendship and peers
+  source: gap
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+- id: ST-FRN-03
+  name: Disagreeing with a friend
+  group: Friendship and peers
+  source: gap
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-FRN-04
+  name: When someone is unkind to me
+  group: Friendship and peers
+  source: gap
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-FRN-05
+  name: Personal space
+  group: Friendship and peers
+  source: gap
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SAF-01
+  name: If I get lost
+  group: Safety
+  source: gap
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SAF-02
+  name: Crossing the road
+  group: Safety
+  source: gap
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SAF-03
+  name: Talking to people I do not know
+  group: Safety
+  source: gap
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SAF-04
+  name: My body belongs to me
+  group: Safety
+  source: gap
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-SAF-05
+  name: Fire drills and emergencies
+  group: Safety
+  source: gap
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-CEL-01
+  name: Going to a {celebration}
+  group: Celebrations and gatherings
+  source: gap
+  situation_domain: SD-CEL
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-CEL-02
+  name: Weddings and big family gatherings
+  group: Celebrations and gatherings
+  source: gap
+  situation_domain: SD-CEL
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-CEL-03
+  name: Birthday parties
+  group: Celebrations and gatherings
+  source: gap
+  situation_domain: SD-CEL
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-TEN-01
+  name: My body is changing
+  group: Growing up (adolescence)
+  source: gap
+  situation_domain: SD-TEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-TEN-02
+  name: Private and public
+  group: Growing up (adolescence)
+  source: gap
+  situation_domain: SD-TEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-TEN-03
+  name: Using phones and messages safely
+  group: Growing up (adolescence)
+  source: gap
+  situation_domain: SD-TEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  status: draft - needs therapist review
+- id: ST-TEN-04
+  name: Doing more things on my own
+  group: Growing up (adolescence)
+  source: gap
+  situation_domain: SD-TEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  status: draft - needs therapist review
+situation_domains:
+- id: SD-TRN
+  name: Transitions and changes in routine
+  story_targets:
+  - ST-TRN-01
+  - ST-TRN-02
+  - ST-TRN-03
+  - ST-TRN-04
+- id: SD-EMO
+  name: Feelings and coping
+  story_targets:
+  - ST-EMO-01
+  - ST-EMO-02
+  - ST-EMO-03
+  - ST-EMO-04
+  - ST-EMO-05
+- id: SD-SEN
+  name: Sensory situations
+  story_targets:
+  - ST-SEN-01
+  - ST-SEN-02
+  - ST-SEN-03
+  - ST-SEN-04
+  - ST-SEN-05
+- id: SD-DLY
+  name: Daily living and self-care
+  story_targets:
+  - ST-DLY-01
+  - ST-DLY-02
+  - ST-DLY-03
+  - ST-DLY-04
+  - ST-DLY-05
+- id: SD-HLT
+  name: Health and therapy visits
+  story_targets:
+  - ST-HLT-01
+  - ST-HLT-02
+  - ST-HLT-03
+- id: SD-COM
+  name: Community outings
+  story_targets:
+  - ST-COM-01
+  - ST-COM-02
+  - ST-COM-03
+  - ST-COM-04
+- id: SD-SCH
+  name: School and learning
+  story_targets:
+  - ST-SCH-01
+  - ST-SCH-02
+  - ST-SCH-03
+  - ST-SCH-04
+  - ST-SCH-05
+- id: SD-FAM
+  name: Family and home
+  story_targets:
+  - ST-FAM-01
+  - ST-FAM-02
+  - ST-FAM-03
+  - ST-FAM-04
+  - ST-FAM-05
+- id: SD-FRN
+  name: Friendship and peers
+  story_targets:
+  - ST-FRN-01
+  - ST-FRN-02
+  - ST-FRN-03
+  - ST-FRN-04
+  - ST-FRN-05
+- id: SD-SAF
+  name: Safety
+  story_targets:
+  - ST-SAF-01
+  - ST-SAF-02
+  - ST-SAF-03
+  - ST-SAF-04
+  - ST-SAF-05
+  notes: 'Body safety and emergencies: therapist review required; use {emergency_number}.'
+- id: SD-CEL
+  name: Celebrations and gatherings
+  story_targets:
+  - ST-CEL-01
+  - ST-CEL-02
+  - ST-CEL-03
+  notes: Religious/cultural content ONLY via familyObservances; otherwise keep neutral.
+- id: SD-TEN
+  name: Growing up (adolescence)
+  story_targets:
+  - ST-TEN-01
+  - ST-TEN-02
+  - ST-TEN-03
+  - ST-TEN-04
+  notes: Therapist review required; puberty stories may need gender-specific variants.
+seed_vocab:
+  settings:
+  - home
+  - extended-family home
+  - relative's house
+  - classroom
+  - special-needs centre
+  - therapy centre
+  - school playground
+  - school canteen
+  - school bus or van
+  - shop or market
+  - shopping mall
+  - restaurant
+  - doctor's clinic
+  - hospital
+  - park
+  - vehicle ({transport})
+  - airport
+  - celebration venue
+  - '{place_of_worship}'
+  - online / phone
+  partners:
+  - mother
+  - father
+  - sibling
+  - grandparent
+  - aunt or uncle
+  - cousin
+  - nanny or domestic helper
+  - driver
+  - classmate
+  - friend
+  - teacher
+  - teaching assistant
+  - therapist
+  - doctor or nurse
+  - shopkeeper
+  - neighbour
+  - guest
+  - stranger
+  triggers:
+  - unexpected change
+  - loud noise
+  - waiting
+  - crowd
+  - new person
+  - losing a game
+  - not being understood
+  - wanting something they cannot have
+  - being told no
+  - a mistake
+  - being touched
+  - too many instructions
+  - being interrupted
+  - a new place
+assessment_skills:
+- id: EC-01
+  domain: EARLY COMMUNICATION / PRE-LINGUISTIC
+  name: Responds to sound
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Pre-linguistic developmental milestone; taught through interaction, not narrative.
+- id: EC-02
+  domain: EARLY COMMUNICATION / PRE-LINGUISTIC
+  name: Babbling
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Pre-linguistic developmental milestone; taught through interaction, not narrative.
+- id: EC-03
+  domain: EARLY COMMUNICATION / PRE-LINGUISTIC
+  name: Gestures before words
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Pre-linguistic developmental milestone; taught through interaction, not narrative.
+- id: EC-04
+  domain: EARLY COMMUNICATION / PRE-LINGUISTIC
+  name: Proto-words
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Pre-linguistic developmental milestone; taught through interaction, not narrative.
+- id: EC-05
+  domain: EARLY COMMUNICATION / PRE-LINGUISTIC
+  name: Early turn-taking
+  level: 1
+  story_fit: supporting
+  story_targets:
+  - ST-PLY-04
+- id: JA-01
+  domain: JOINT ATTENTION
+  name: Respond to joint attention (follow point)
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-PLY-02
+- id: JA-02
+  domain: JOINT ATTENTION
+  name: Respond to joint attention (follow gaze)
+  level: 1
+  story_fit: supporting
+  story_targets:
+  - ST-PLY-02
+- id: JA-03
+  domain: JOINT ATTENTION
+  name: Initiate joint attention (show objects)
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-PLY-01
+- id: JA-04
+  domain: JOINT ATTENTION
+  name: Initiate joint attention (point to share)
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-PLY-01
+- id: JA-05
+  domain: JOINT ATTENTION
+  name: Coordinate eye gaze between object and person
+  level: 1
+  story_fit: supporting
+  story_targets:
+  - ST-PLY-01
+- id: JA-06
+  domain: JOINT ATTENTION
+  name: Share enjoyment with others
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-PLY-01
+- id: MI-01
+  domain: MOTOR IMITATION
+  name: Imitate gross motor actions (clap, wave)
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-SOC-01
+  - ST-PLY-06
+- id: MI-02
+  domain: MOTOR IMITATION
+  name: Imitate actions with objects
+  level: 1
+  story_fit: supporting
+  story_targets:
+  - ST-PLY-06
+- id: MI-03
+  domain: MOTOR IMITATION
+  name: Imitate fine motor actions
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Imitation drill; not a social situation.
+- id: MI-04
+  domain: MOTOR IMITATION
+  name: Imitate oral-motor movements
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Imitation drill; not a social situation.
+- id: EV-01
+  domain: ECHOIC (VOCAL IMITATION)
+  name: Imitate single sounds
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Vocal imitation drill; not a social situation.
+- id: EV-02
+  domain: ECHOIC (VOCAL IMITATION)
+  name: Imitate single words
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Vocal imitation drill; not a social situation.
+- id: EV-03
+  domain: ECHOIC (VOCAL IMITATION)
+  name: Imitate 2-word phrases
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocal imitation drill; not a social situation.
+- id: EV-04
+  domain: ECHOIC (VOCAL IMITATION)
+  name: Imitate 3+ word phrases
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocal imitation drill; not a social situation.
+- id: EV-05
+  domain: ECHOIC (VOCAL IMITATION)
+  name: Imitate sentences
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Vocal imitation drill; not a social situation.
+- id: MD-01
+  domain: MANDING (REQUESTING)
+  name: Request desired items using gesture/reach
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-01
+- id: MD-02
+  domain: MANDING (REQUESTING)
+  name: Request desired items using single words
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-01
+- id: MD-03
+  domain: MANDING (REQUESTING)
+  name: Request desired items using 2-3 word phrases
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-ASK-01
+- id: MD-04
+  domain: MANDING (REQUESTING)
+  name: Request "more"
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-01
+- id: MD-05
+  domain: MANDING (REQUESTING)
+  name: Request actions ("open," "go," "stop")
+  level: 1
+  story_fit: supporting
+  story_targets:
+  - ST-ASK-06
+- id: MD-06
+  domain: MANDING (REQUESTING)
+  name: Request attention ("look," "watch me")
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-SOC-05
+- id: MD-07
+  domain: MANDING (REQUESTING)
+  name: Request help
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-ASK-02
+- id: MD-08
+  domain: MANDING (REQUESTING)
+  name: Request break/all done
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-03
+- id: MD-09
+  domain: MANDING (REQUESTING)
+  name: Request missing items ("I need ___")
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-ASK-02
+- id: MD-10
+  domain: MANDING (REQUESTING)
+  name: Request with prepositions ("in," "on," "under")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language form / vocabulary target; covered indirectly by broader requesting targets.
+- id: MD-11
+  domain: MANDING (REQUESTING)
+  name: Asks "what" questions
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-ASK-05
+- id: MD-12
+  domain: MANDING (REQUESTING)
+  name: Asks "where" questions
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-ASK-05
+- id: MD-13
+  domain: MANDING (REQUESTING)
+  name: Asks "who" questions
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-ASK-05
+- id: MD-14
+  domain: MANDING (REQUESTING)
+  name: Asks "why" questions
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-ASK-05
+- id: MD-15
+  domain: MANDING (REQUESTING)
+  name: Asks "when" questions
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-ASK-05
+- id: MD-16
+  domain: MANDING (REQUESTING)
+  name: Asks "how" questions
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-ASK-05
+- id: MD-17
+  domain: MANDING (REQUESTING)
+  name: Asks yes/no questions
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-ASK-05
+- id: MD-18
+  domain: MANDING (REQUESTING)
+  name: Asks for clarification ("What?" "Huh?")
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-05
+- id: TC-01
+  domain: TACTING (LABELING)
+  name: Label 10 common objects
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-02
+  domain: TACTING (LABELING)
+  name: Label 25 common objects
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-03
+  domain: TACTING (LABELING)
+  name: Label 50+ common objects
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-04
+  domain: TACTING (LABELING)
+  name: Uses 10+ words spontaneously
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-05
+  domain: TACTING (LABELING)
+  name: Uses 25+ words spontaneously
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-06
+  domain: TACTING (LABELING)
+  name: Uses 50+ words spontaneously
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-07
+  domain: TACTING (LABELING)
+  name: Uses 100+ words spontaneously
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-08
+  domain: TACTING (LABELING)
+  name: Uses 200+ words spontaneously
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-09
+  domain: TACTING (LABELING)
+  name: 'Label actions (verbs: running, eating, sleeping)'
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-10
+  domain: TACTING (LABELING)
+  name: Label people (mom, dad, teacher, friend)
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-11
+  domain: TACTING (LABELING)
+  name: Label body parts
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-12
+  domain: TACTING (LABELING)
+  name: Label colors
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-13
+  domain: TACTING (LABELING)
+  name: Label shapes
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-14
+  domain: TACTING (LABELING)
+  name: Label animals
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-15
+  domain: TACTING (LABELING)
+  name: Label foods
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-16
+  domain: TACTING (LABELING)
+  name: Label clothing
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-17
+  domain: TACTING (LABELING)
+  name: Label emotions (happy, sad, angry, scared)
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-01
+- id: TC-18
+  domain: TACTING (LABELING)
+  name: Label locations (in, on, under, next to)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-19
+  domain: TACTING (LABELING)
+  name: Describe objects with 1 attribute
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-20
+  domain: TACTING (LABELING)
+  name: Describe objects with 2+ attributes
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-21
+  domain: TACTING (LABELING)
+  name: Describe people
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-22
+  domain: TACTING (LABELING)
+  name: Describe actions
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: TC-23
+  domain: TACTING (LABELING)
+  name: Describe pictures
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Vocabulary / labeling target; not a social situation.
+- id: LR-01
+  domain: LISTENER RESPONDING
+  name: Respond to name
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-SOC-02
+- id: LR-02
+  domain: LISTENER RESPONDING
+  name: Follow one-step directions
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-CON-07
+- id: LR-03
+  domain: LISTENER RESPONDING
+  name: Follow two-step directions
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-CON-07
+- id: LR-04
+  domain: LISTENER RESPONDING
+  name: Follow three-step directions
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-07
+- id: LR-05
+  domain: LISTENER RESPONDING
+  name: Identify objects when named (10 items)
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-06
+  domain: LISTENER RESPONDING
+  name: Identify objects when named (25+ items)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-07
+  domain: LISTENER RESPONDING
+  name: Identify pictures when named
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-08
+  domain: LISTENER RESPONDING
+  name: Identify people when named
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-09
+  domain: LISTENER RESPONDING
+  name: Identify actions in pictures
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-10
+  domain: LISTENER RESPONDING
+  name: Identify by function ("Show me what you eat with")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-11
+  domain: LISTENER RESPONDING
+  name: Identify by feature/size ("Give me the big one")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-12
+  domain: LISTENER RESPONDING
+  name: Identify by feature/color ("Find something red")
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-13
+  domain: LISTENER RESPONDING
+  name: Identify by category ("Find an animal")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Receptive-language drill; not a social situation.
+- id: LR-14
+  domain: LISTENER RESPONDING
+  name: Respond to "yes/no" questions
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-CON-08
+- id: LR-15
+  domain: LISTENER RESPONDING
+  name: Respond to "where" questions
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-CON-08
+- id: LR-16
+  domain: LISTENER RESPONDING
+  name: Respond to "who" questions
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-CON-08
+- id: LR-17
+  domain: LISTENER RESPONDING
+  name: Respond to "what" questions
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-CON-08
+- id: IV-01
+  domain: INTRAVERBALS
+  name: Complete familiar phrases ("Ready, set, ___")
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-02
+  domain: INTRAVERBALS
+  name: Fill in the blank for songs
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-03
+  domain: INTRAVERBALS
+  name: Answer "What's your name?"
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-CON-04
+- id: IV-04
+  domain: INTRAVERBALS
+  name: Answer "How old are you?"
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-CON-04
+- id: IV-05
+  domain: INTRAVERBALS
+  name: Answer "What do you want?"
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-ASK-01
+  - ST-ASK-04
+- id: IV-06
+  domain: INTRAVERBALS
+  name: Answer "what" questions
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-07
+  domain: INTRAVERBALS
+  name: Answer "where" questions ("Where do you sleep?")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-08
+  domain: INTRAVERBALS
+  name: Answer "who" questions ("Who helps when you're sick?")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-09
+  domain: INTRAVERBALS
+  name: Answer "when" questions ("When do you eat breakfast?")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-10
+  domain: INTRAVERBALS
+  name: Answer "why" questions
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-11
+  domain: INTRAVERBALS
+  name: Answer "how" questions
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-12
+  domain: INTRAVERBALS
+  name: Answer yes/no questions
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-CON-08
+- id: IV-13
+  domain: INTRAVERBALS
+  name: Answer questions about categories ("Name an animal")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-14
+  domain: INTRAVERBALS
+  name: Explain object functions ("What do you do with a spoon?")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-15
+  domain: INTRAVERBALS
+  name: Explain cause-effect ("I'm wet because it rained")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-16
+  domain: INTRAVERBALS
+  name: Give reasons ("I like it because...")
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: IV-17
+  domain: INTRAVERBALS
+  name: Explain how to do something
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Language / reasoning drill; not a social situation.
+- id: LS-01
+  domain: LINGUISTIC STRUCTURE
+  name: Uses single words
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-02
+  domain: LINGUISTIC STRUCTURE
+  name: Combines 2 words
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-03
+  domain: LINGUISTIC STRUCTURE
+  name: Uses 3-word phrases
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-04
+  domain: LINGUISTIC STRUCTURE
+  name: Uses 4-5 word sentences
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-05
+  domain: LINGUISTIC STRUCTURE
+  name: Uses complete sentences (S-V-O)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-06
+  domain: LINGUISTIC STRUCTURE
+  name: Uses compound sentences (and, but, or)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-07
+  domain: LINGUISTIC STRUCTURE
+  name: Uses complex sentences (because, when, if)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-08
+  domain: LINGUISTIC STRUCTURE
+  name: Uses pronouns correctly (I, me, you, he, she)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-09
+  domain: LINGUISTIC STRUCTURE
+  name: Uses articles (a, the)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-10
+  domain: LINGUISTIC STRUCTURE
+  name: Uses prepositions (in, on, under)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-11
+  domain: LINGUISTIC STRUCTURE
+  name: Uses plurals (-s)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-12
+  domain: LINGUISTIC STRUCTURE
+  name: Uses possessives ('s)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-13
+  domain: LINGUISTIC STRUCTURE
+  name: Uses present progressive (-ing)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-14
+  domain: LINGUISTIC STRUCTURE
+  name: Uses past tense (-ed)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-15
+  domain: LINGUISTIC STRUCTURE
+  name: Uses irregular past tense (went, ran)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-16
+  domain: LINGUISTIC STRUCTURE
+  name: Uses "is/are"
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-17
+  domain: LINGUISTIC STRUCTURE
+  name: Uses negation (no, not, don't)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-18
+  domain: LINGUISTIC STRUCTURE
+  name: Uses adjectives
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-19
+  domain: LINGUISTIC STRUCTURE
+  name: Uses comparatives (bigger, faster)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: LS-20
+  domain: LINGUISTIC STRUCTURE
+  name: Uses superlatives (biggest, fastest)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Grammar target; a story cannot teach grammar.
+- id: ND-01
+  domain: NARRATIVE & DISCOURSE
+  name: Describes single picture
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Narrative-language target; not a social situation.
+- id: ND-02
+  domain: NARRATIVE & DISCOURSE
+  name: Sequences 2-3 pictures and tells story
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Narrative-language target; not a social situation.
+- id: ND-03
+  domain: NARRATIVE & DISCOURSE
+  name: Describes past events
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-03
+- id: ND-04
+  domain: NARRATIVE & DISCOURSE
+  name: Retells familiar story
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Narrative-language target; not a social situation.
+- id: ND-05
+  domain: NARRATIVE & DISCOURSE
+  name: Tells simple stories
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Narrative-language target; not a social situation.
+- id: ND-06
+  domain: NARRATIVE & DISCOURSE
+  name: Tells story with beginning/middle/end
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Narrative-language target; not a social situation.
+- id: ND-07
+  domain: NARRATIVE & DISCOURSE
+  name: Uses story grammar elements
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Narrative-language target; not a social situation.
+- id: SC-01
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Make eye contact when name is called
+  level: 1
+  story_fit: supporting
+  story_targets:
+  - ST-SOC-02
+- id: SC-02
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Comment on environment ("Look! Dog!")
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-CON-01
+- id: SC-03
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Comment to share interest
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-CON-01
+- id: SC-04
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Respond to greetings ("hi," "bye")
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-SOC-01
+- id: SC-05
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Initiate greetings
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-SOC-01
+- id: SC-06
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Uses "please" and "thank you"
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-SOC-03
+- id: SC-07
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Give compliments
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-SOC-06
+- id: SC-08
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Accept compliments
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-SOC-06
+- id: SC-09
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Initiates conversation
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-01
+- id: SC-10
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Take turns in conversation (2 exchanges)
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-CON-02
+- id: SC-11
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Take turns in conversation (3+ exchanges)
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-02
+- id: SC-12
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Stay on topic for 2 turns
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-02
+- id: SC-13
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Stay on topic for 3+ turns
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-02
+- id: SC-14
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Provides relevant comments
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-CON-02
+- id: SC-15
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Elaborates on topics
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-CON-02
+- id: SC-16
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Repair communication breakdowns
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-06
+- id: SC-17
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Share information
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-03
+- id: SC-18
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Ask about others ("What doing?")
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-CON-01
+- id: SC-19
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Request politely
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-SOC-03
+- id: SC-20
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Ask permission
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-SOC-04
+- id: SC-21
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Refuse politely
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-ASK-06
+- id: SC-22
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Recognize when listener doesn't understand
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-CON-06
+- id: SC-23
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Adjust language for listener (peer vs. adult)
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-SOC-08
+- id: SC-24
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Interrupt appropriately ("Excuse me")
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-SOC-05
+- id: SC-25
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Use appropriate conversational tone
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-SOC-07
+- id: SC-26
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Use gestures appropriately
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-SOC-01
+- id: SC-27
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Interpret facial expressions
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-UND-02
+- id: SC-28
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Interpret body language
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-02
+- id: SC-29
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Understand sarcasm
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-04
+- id: SC-30
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Understand humor/jokes
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-04
+- id: SC-31
+  domain: SOCIAL COMMUNICATION / PRAGMATICS
+  name: Understand idioms
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-04
+- id: PL-01
+  domain: PLAY & LEISURE
+  name: Engage with cause-effect toys
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Early play development; taught through play, not narrative.
+- id: PL-02
+  domain: PLAY & LEISURE
+  name: Functional play with objects (roll car, hug doll)
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Early play development; taught through play, not narrative.
+- id: PL-03
+  domain: PLAY & LEISURE
+  name: Pretend play with self (pretend to eat)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Early play development; taught through play, not narrative.
+- id: PL-04
+  domain: PLAY & LEISURE
+  name: Pretend play with objects (feed doll)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Early play development; taught through play, not narrative.
+- id: PL-05
+  domain: PLAY & LEISURE
+  name: Pretend play with substitution (block as phone)
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-PLY-03
+- id: PL-06
+  domain: PLAY & LEISURE
+  name: Sequence pretend play (2-3 steps)
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-PLY-03
+- id: PL-07
+  domain: PLAY & LEISURE
+  name: Cooperative play with peers
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-PLY-03
+- id: PL-08
+  domain: PLAY & LEISURE
+  name: Turn-taking in games
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-PLY-04
+- id: PL-09
+  domain: PLAY & LEISURE
+  name: Follow game rules
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-PLY-05
+- id: AR-01
+  domain: ARTICULATION / SPEECH SOUNDS
+  name: Early sounds (p, b, m, n, t, d)
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Speech-sound target; a story cannot teach articulation.
+- id: AR-02
+  domain: ARTICULATION / SPEECH SOUNDS
+  name: Middle sounds (k, g, f, v)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Speech-sound target; a story cannot teach articulation.
+- id: AR-03
+  domain: ARTICULATION / SPEECH SOUNDS
+  name: Late sounds (s, z, r, l, th)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Speech-sound target; a story cannot teach articulation.
+- id: AR-04
+  domain: ARTICULATION / SPEECH SOUNDS
+  name: Consonant blends
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Speech-sound target; a story cannot teach articulation.
+- id: AR-05
+  domain: ARTICULATION / SPEECH SOUNDS
+  name: Speech intelligibility
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-CON-06
+- id: FL-01
+  domain: FLUENCY
+  name: Smooth speech
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Speech-motor target; a story cannot teach fluency.
+- id: FL-02
+  domain: FLUENCY
+  name: Rate control
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Speech-motor target; a story cannot teach fluency.
+- id: FL-03
+  domain: FLUENCY
+  name: Stuttering management (if applicable)
+  level: 3
+  story_fit: supporting
+  story_targets:
+  - ST-CON-06
+- id: VO-01
+  domain: VOICE
+  name: Appropriate volume
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-SOC-07
+- id: VO-02
+  domain: VOICE
+  name: Appropriate pitch
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Voice-quality target; not a social situation.
+- id: VO-03
+  domain: VOICE
+  name: Voice quality
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Voice-quality target; not a social situation.
+- id: EL-01
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Match identical objects
+  level: 1
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-02
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Match identical pictures
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-03
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Sort by category
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-04
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Identify letters
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-05
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Identify numbers (1-10)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-06
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Count objects (1-5)
+  level: 2
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-07
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Count objects (1-10)
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-08
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Recognize own name in print
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-09
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Trace letters
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: EL-10
+  domain: EARLY LITERACY / PRE-ACADEMICS
+  name: Copy letters
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-academic target; not a social situation.
+- id: PA-01
+  domain: PHONOLOGICAL AWARENESS (PRE-READING)
+  name: Rhyming
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-reading target; not a social situation.
+- id: PA-02
+  domain: PHONOLOGICAL AWARENESS (PRE-READING)
+  name: Syllable awareness
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-reading target; not a social situation.
+- id: PA-03
+  domain: PHONOLOGICAL AWARENESS (PRE-READING)
+  name: Sound blending/segmenting
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-reading target; not a social situation.
+- id: PA-04
+  domain: PHONOLOGICAL AWARENESS (PRE-READING)
+  name: Phoneme manipulation
+  level: 3
+  story_fit: none
+  story_targets: []
+  reason: Pre-reading target; not a social situation.
+- id: TM-01
+  domain: THEORY OF MIND
+  name: Understanding emotions
+  level: 2
+  story_fit: supporting
+  story_targets:
+  - ST-UND-01
+  - ST-UND-03
+- id: TM-02
+  domain: THEORY OF MIND
+  name: Understanding false beliefs
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-03
+- id: TM-03
+  domain: THEORY OF MIND
+  name: Perspective-taking
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-03
+- id: TM-04
+  domain: THEORY OF MIND
+  name: Understanding deception
+  level: 3
+  story_fit: core
+  story_targets:
+  - ST-UND-05
+- id: SH-01
+  domain: SELF-HELP COMMUNICATION
+  name: Indicate toileting needs
+  level: 2
+  story_fit: core
+  story_targets:
+  - ST-ASK-07
+- id: SH-02
+  domain: SELF-HELP COMMUNICATION
+  name: Request drink when thirsty
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-08
+- id: SH-03
+  domain: SELF-HELP COMMUNICATION
+  name: Request food when hungry
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-08
+- id: SH-04
+  domain: SELF-HELP COMMUNICATION
+  name: Indicate pain/discomfort
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-09
+- id: SH-05
+  domain: SELF-HELP COMMUNICATION
+  name: Request comfort items
+  level: 1
+  story_fit: core
+  story_targets:
+  - ST-ASK-10

@@ -12,6 +12,7 @@ dependencies = [
     "openai>=3.29.0",
     "pydantic>=2.14.0",
     "pydantic-settings>=2.15.0",
+    "pyyaml>=6.0.4",
     "streamlit>=1.68.0",
 ]
 
@@ -25,6 +26,7 @@ build-backend = "uv_build"
 [tool.poe.tasks]
 learner-profile-streamlit = "streamlit run src/fabula_dataset/experiments/controlled-learner-profile-generation/app.py"
 controlled-learner-generation = "python -m fabula_dataset.scripts.learner_profile.controlled_learner_generation_task"
+scenario-seeds = "python -m fabula_dataset.scripts.social_stories.create_scenarios.generate_scenario_seeds"
 
 [dependency-groups]
 dev = [
