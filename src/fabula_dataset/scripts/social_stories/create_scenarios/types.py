@@ -56,6 +56,8 @@ class AssessmentSkill(BaseModel):
 class SeedVocab(BaseModel):
     settings: list[str]
     partners: list[str]
+    # Situational triggers, used as optional hints for the hard moment when generating scenarios.
+    triggers: list[str] = []
 
 
 class Meta(BaseModel):
@@ -90,3 +92,7 @@ class Scenario(BaseModel):
     scenario_prompt: str
     slots_used: list[str]
     review_flags: list[str]
+    # How the variety was steered (None for scenarios from the first run).
+    request_style: str | None = None
+    opening: str | None = None
+    trigger_hint: str | None = None
