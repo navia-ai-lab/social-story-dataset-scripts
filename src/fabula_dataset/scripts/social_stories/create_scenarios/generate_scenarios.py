@@ -2,9 +2,14 @@
 
 Variety is controlled in code, not left to the model: each seed gets a request style, an opening
 style and sometimes a trigger hint, picked by a random generator seeded with the seed id (so the
-choice is reproducible and survives resumed runs). Every response is validated (placeholders,
-gendered words and ages in the request, banned stock phrases); failures are retried with the
-problems fed back to the model.
+choice is reproducible and survives resumed runs). Every response is validated and failures are
+retried with the problems fed back to the model. Checks:
+  request:  no placeholders, gender words or ages, no description of the child's own traits
+            (communication, sensory needs; those come from the profile), per-style word limit
+  scenario: only the placeholders allowed for this seed ({partner_name} only for family/caregiver
+            partners, {emergency_number} only for emergency targets, never {child_name}), required
+            placeholders present, no banned stock phrases
+  both:     seed labels listing alternatives ("doctor or nurse") are not copied word for word
 
 Example:
   python -m fabula_dataset.scripts.social_stories.create_scenarios.generate_scenarios --limit 40
@@ -44,17 +49,28 @@ ATTEMPTS = 4
 
 PLACE_OF_WORSHIP = "{place_of_worship}"
 PARTNER_NAME = "{partner_name}"
-# Always allowed in scenario_prompt. {place_of_worship} and {partner_name} depend on the seed.
+EMERGENCY_NUMBER = "{emergency_number}"
+# Always allowed in scenario_prompt. The child is always "the child" (no {child_name}): the story
+# writer knows the name from the profile. {place_of_worship}, {partner_name} and
+# {emergency_number} depend on the seed.
 BASE_SLOTS = {
-    "{child_name}": "the child's name",
     "{greeting}": "how people greet each other",
     "{family_meal}": "a specific meal or dish",
     "{snack}": "a specific snack or treat",
     "{celebration}": "a celebration or festival (birthday, wedding, national day, ...)",
     "{transport}": "a way of travelling",
-    "{emergency_number}": "the local emergency number",
 }
 PLACE_OF_WORSHIP_DESC = "a place of worship"
+EMERGENCY_NUMBER_DESC = (
+    "the local emergency number. Only for a genuine emergency (someone hurt, lost, fire, danger), "
+    "never for everyday conflicts or discomfort"
+)
+# Targets where calling emergency services can be part of the right answer.
+EMERGENCY_TARGETS = {
+    "ST-SAF-01",  # If I get lost
+    "ST-SAF-03",  # Talking to people I do not know
+    "ST-SAF-05",  # Fire drills and emergencies
+}
 # Partners the learner profile can name (familyMembers / caregivers). Others are referred to by role.
 NAMEABLE_PARTNERS = {
     "mother",
@@ -74,63 +90,77 @@ class RequestStyle:
     name: str
     instruction: str
     weight: float
+    max_words: int
     min_age: int = 0  # only used when the seed's whole age range is at least this old
 
 
 REQUEST_STYLES = [
-    RequestStyle("parent_brief", "A parent, brief and casual: one or two short sentences.", 3),
+    RequestStyle(
+        "parent_brief", "A parent, brief and casual: one or two short sentences.", 3, 30
+    ),
     RequestStyle(
         "parent_incident",
         "A parent describing something that happened recently, then asking for help with it.",
         2,
+        70,
     ),
     RequestStyle(
         "parent_background",
-        "A parent who first gives a little background on how their child communicates or what "
-        "they find hard, then makes the request.",
+        "A parent who first gives a little background on the situation (why it is coming up, "
+        "what usually happens there), then makes the request.",
         2,
+        70,
     ),
     RequestStyle(
         "therapist",
         "A speech-language or occupational therapist writing professionally and naming the skill "
         "or goal they are working on.",
         2,
+        70,
     ),
     RequestStyle(
         "teacher",
         "A teacher or school support worker asking for a story to use with a student.",
         1.5,
+        60,
     ),
     RequestStyle(
         "caregiver",
         "A nanny or other caregiver writing in simple, slightly informal English.",
         1,
+        50,
     ),
     RequestStyle(
         "relative",
         "A grandparent, aunt or uncle who sometimes looks after the child.",
         1,
+        50,
     ),
     RequestStyle(
         "terse",
         "A very short, informal message typed quickly on a phone: no greeting, possibly not full "
         "sentences.",
         1.5,
+        20,
     ),
     RequestStyle(
         "second_language",
         "A parent whose English is a second language: the meaning is clear, the grammar is simple "
         "and slightly non-standard.",
         1.5,
+        50,
     ),
     RequestStyle(
         "self",
         'The young person themself, writing in the first person ("I"), asking for a story to help '
         "them.",
         1.5,
+        40,
         min_age=10,
     ),
 ]
+# Slack over a style's max_words before a request is rejected (counts are approximate anyway).
+WORD_LIMIT_SLACK = 5
 
 OPENINGS = [
     "Begin with what the child is doing just before the hard moment.",
@@ -154,6 +184,20 @@ BANNED_REQUEST_STARTS = ["my child gets"]
 GENDER_OR_AGE_RE = re.compile(
     r"\b(son|daughter|boy|girl|year[- ]old|\d+\s*(?:yo|y/o|yrs?|years?))\b", re.IGNORECASE
 )
+# Statements about the child's own traits, which must come from the profile only. Deliberately
+# narrow, matching descriptions ("communicates well using...", "is non-verbal", "uses an AAC
+# device") but not goals ("help them communicate", "learn to use pictures") or topics
+# ("non-verbal cues", which the body-language targets are about).
+CHILD_TRAIT_RE = re.compile(
+    r"\b(non-?verbal(?![\w\s,]{0,40}?\b(?:cues?|clues?|signals?|signs?|communication|language|hints?|messages?|gestures?|expressions?|body))"
+    r"|non-?speaking|minimally verbal|pre-?verbal"
+    r"|communicates (?:well|mostly|mainly|only|using|through|by)"
+    r"|(?:speaks|talks) (?:only )?in (?:single words|short|full|simple)"
+    r"|uses (?:an? |their )?(?:aac|pecs|communication (?:device|app|board)|sign language|picture cards?)"
+    r"|sensory (?:seeking|avoidant|sensitiv\w*|processing)|(?:over|under)-?sensitive)\b",
+    re.IGNORECASE,
+)
+
 
 
 @dataclass(frozen=True)
@@ -168,6 +212,15 @@ class Plan:
     allowed_slots: dict[str, str]
     required_slots: set[str]
     partner_nameable: bool
+    # Seed labels listing alternatives ("doctor or nurse"): must not be copied word for word.
+    alternative_labels: tuple[str, ...]
+
+
+def alternative_labels(seed: Seed) -> tuple[str, ...]:
+    labels = [seed.setting, seed.partner or ""]
+    return tuple(
+        label.lower() for label in labels if " or " in label or " / " in label
+    )
 
 
 def make_plan(
@@ -182,12 +235,24 @@ def make_plan(
     allowed = dict(BASE_SLOTS)
     if place_of_worship:
         allowed[PLACE_OF_WORSHIP] = PLACE_OF_WORSHIP_DESC
+    if target.id in EMERGENCY_TARGETS:
+        allowed[EMERGENCY_NUMBER] = EMERGENCY_NUMBER_DESC
     nameable = (seed.partner or "") in NAMEABLE_PARTNERS
     if nameable:
-        allowed[PARTNER_NAME] = f"the {seed.partner}'s name"
+        allowed[PARTNER_NAME] = "the partner's name"
     # Placeholders already in the seed (e.g. "vehicle ({transport})") must stay in the scenario.
     required = set(SLOT_RE.findall(f"{target.name} {seed.setting}")) & set(allowed)
-    return Plan(seed, target, style, opening, trigger, allowed, required, nameable)
+    return Plan(
+        seed,
+        target,
+        style,
+        opening,
+        trigger,
+        allowed,
+        required,
+        nameable,
+        alternative_labels(seed),
+    )
 
 
 # ----------------------------------------------------------------------------- prompt
@@ -220,8 +285,14 @@ neither text may assume them.
 ## 1. request
 The message someone types to ask for this story.
 - Who is writing and how: {request_style}
+- Length: at most {max_words} words.
 - Refer to the child without gender or age ("my child", "my kid", "our student", "this learner",
   or "I" if the young person is writing). Never "son", "daughter", "boy", "girl", or an age.
+- Do not describe the child's own traits: how they communicate or how much they speak (e.g.
+  "communicates well using short sentences", "is non-verbal", "uses an AAC device"), their sensory
+  needs, their diagnosis or their interests. Those come from the child's profile, and the same
+  request is used for children who differ in all of them. Describe the situation and what is hard
+  about it instead.
 - Write it the way that person really would. Do not start with "My child gets", and do not use the
   formula "Can you write a story about ...?". Ask in your own words (or just describe the need).
 - It must clearly be about this story target, setting and partner, described loosely as a real
@@ -236,8 +307,10 @@ The message someone types to ask for this story.
 - why it helps, or how the partner might think or feel (a perspective the story should include).
 {trigger_line}
 - Opening: {opening}
-Write about "the child" in the third person and use "they" for the child. The story target must be
-the main point of the scene, and the setting and partner must play a real role in it.
+Always call the child "the child" (never a name or a placeholder) and use "they" for them. The
+story target must be the main point of the scene, and the setting and partner must play a real role
+in it.
+{alternatives_line}
 Vary your wording. Do not use these stock phrases: "It can be hard", "It can be challenging",
 "It can be difficult", "can feel overwhelming", "This helps".
 
@@ -272,17 +345,19 @@ Never put anything else in braces and never invent new placeholders.
 def build_prompt(plan: Plan, taxonomy: Taxonomy, skill_names: dict[str, str]) -> str:
     seed, target = plan.seed, plan.target
     skill_ids = target.assessment_skills.core + target.assessment_skills.supporting
+    # Examples must not copy labels that list alternatives ("doctor or nurse"), which are rejected.
+    example_role = re.split(r" or | / ", seed.partner or "")[0]
     if not seed.partner:
         partner_rule = ""
     elif plan.partner_nameable:
         partner_rule = (
             f"The partner ({seed.partner}) is named in the profile: refer to them with "
-            f'{PARTNER_NAME}, e.g. "their {seed.partner}, {PARTNER_NAME}".'
+            f'{PARTNER_NAME}, e.g. "their {example_role}, {PARTNER_NAME}".'
         )
     else:
         partner_rule = (
             f"The partner ({seed.partner}) is NOT in the profile, so they have no placeholder: "
-            f'refer to them by their role only (e.g. "the {seed.partner}"). '
+            f'refer to them by their role only (e.g. "the {example_role}"). '
             f"Do not use {PARTNER_NAME}."
         )
     required_line = (
@@ -291,6 +366,14 @@ def build_prompt(plan: Plan, taxonomy: Taxonomy, skill_names: dict[str, str]) ->
     trigger_line = (
         f"- If it fits the target naturally, the hard moment can involve: {plan.trigger}."
         if plan.trigger
+        else ""
+    )
+    alternatives_line = (
+        "The seed lists alternatives ("
+        + "; ".join(f'"{label}"' for label in plan.alternative_labels)
+        + "): pick ONE of them and use it consistently in both the request and the scenario. "
+        "Never copy the label with \"or\" / \"/\" word for word."
+        if plan.alternative_labels
         else ""
     )
     # str.format does not re-parse inserted values, so braces inside them are safe.
@@ -306,7 +389,9 @@ def build_prompt(plan: Plan, taxonomy: Taxonomy, skill_names: dict[str, str]) ->
         notes=seed.notes or target_notes(target, taxonomy) or "none",
         review_reason=seed.review_reason or "none",
         request_style=plan.request_style.instruction,
+        max_words=plan.request_style.max_words,
         trigger_line=trigger_line,
+        alternatives_line=alternatives_line,
         opening=plan.opening,
         allowed_slots="\n".join(f"- {k}: {v}" for k, v in plan.allowed_slots.items()),
         required_line=required_line,
@@ -338,8 +423,26 @@ def problems(response: ScenarioResponse, plan: Plan) -> list[str]:
         )
     if any(request.lower().startswith(s) for s in BANNED_REQUEST_STARTS):
         found.append('The request starts with "My child gets"; phrase it differently.')
+    if m := CHILD_TRAIT_RE.search(request):
+        found.append(
+            f'The request describes the child\'s own traits ("{m.group(0)}"). Remove anything '
+            "about how the child communicates, their sensory needs or diagnosis; describe the "
+            "situation instead."
+        )
+    limit = plan.request_style.max_words
+    if (n := len(request.split())) > limit + WORD_LIMIT_SLACK:
+        found.append(f"The request has {n} words; it must be at most {limit}.")
+    for label in plan.alternative_labels:
+        if label in request.lower() or label in scenario.lower():
+            found.append(
+                f'"{label}" is copied word for word; pick one of the alternatives and use it '
+                "consistently."
+            )
 
     slots = set(SLOT_RE.findall(scenario))
+    if "{child_name}" in slots:
+        found.append('Do not use {child_name}; always write "the child".')
+        slots.discard("{child_name}")
     if unknown := slots - set(plan.allowed_slots):
         found.append(
             "scenario_prompt uses placeholders that are not allowed here: "
