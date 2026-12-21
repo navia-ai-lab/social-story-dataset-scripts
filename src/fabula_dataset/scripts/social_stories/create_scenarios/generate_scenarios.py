@@ -305,6 +305,9 @@ The message someone types to ask for this story.
 - the moment that is hard for the child,
 - what the child can do, phrased positively, with more than one option where possible,
 - why it helps, or how the partner might think or feel (a perspective the story should include).
+  Keep this realistic and simple. If the partner is being dishonest, unkind or unfair, do not guess
+  at hidden motives or excuse them; say what the child can notice and why their response keeps
+  them safe, fair or comfortable.
 {trigger_line}
 - Opening: {opening}
 Always call the child "the child" (never a name or a placeholder) and use "they" for them. The
@@ -315,8 +318,10 @@ Vary your wording. Do not use these stock phrases: "It can be hard", "It can be 
 "It can be difficult", "can feel overwhelming", "This helps".
 
 ## 3. review_flags
-Short notes for a therapist about anything sensitive or uncertain (body safety, intimate care,
-emergencies, puberty, strangers, or the review note above). Empty list if there is nothing to flag.
+Short notes for a therapist about anything in THIS scenario that is sensitive or uncertain (body
+safety, intimate care, emergencies, puberty, strangers, or the review note above). Only flag actual
+concerns. Never write a flag saying that something does not apply or is not needed; if there is
+nothing to flag, return an empty list.
 
 ## Placeholders (scenario_prompt only)
 Details that depend on the child's culture, country, religion or family are written as placeholders
@@ -400,6 +405,31 @@ def build_prompt(plan: Plan, taxonomy: Taxonomy, skill_names: dict[str, str]) ->
 
 
 # ----------------------------------------------------------------------------- generation
+
+
+# Flags that only say there is nothing to flag ("Focuses on independence; does not address
+# puberty, so gender-specific adaptations are not required"). These are dropped rather than
+# rejected, since the rest of the response is fine. Real flags often contain the same negations
+# inside an instruction ("Ensure eye contact is not required", "...does not involve leaving with
+# the stranger"), so a flag is only noise if it has a negation AND no instruction/concern word.
+NEGATION_RE = re.compile(
+    r"\b(?:not (?:required|needed|necessary|applicable)|no (?:\w+ )?(?:concerns?|issues?|risks?)"
+    r"|nothing to flag|does not (?:address|involve|include|require|apply))\b",
+    re.IGNORECASE,
+)
+CONCERN_RE = re.compile(
+    r"\b(?:ensure|reinforce|review|avoid|check|verify|careful|caution|must|should|keep|"
+    r"emphasi[sz]\w*|safety|safe|risk|boundar\w*|consent|sensitive)\b",
+    re.IGNORECASE,
+)
+
+
+def is_non_flag(flag: str) -> bool:
+    return bool(NEGATION_RE.search(flag)) and not CONCERN_RE.search(flag)
+
+
+def clean_flags(flags: list[str]) -> list[str]:
+    return [f.strip() for f in flags if f.strip() and not is_non_flag(f)]
 
 
 class ScenarioResponse(BaseModel):
@@ -587,7 +617,7 @@ def main():
                     scenario_prompt=scenario_text,
                     # Computed from the text rather than trusted from the model.
                     slots_used=sorted(set(SLOT_RE.findall(scenario_text))),
-                    review_flags=response.review_flags,
+                    review_flags=clean_flags(response.review_flags),
                     request_style=plan.request_style.name,
                     opening=plan.opening,
                     trigger_hint=plan.trigger,
