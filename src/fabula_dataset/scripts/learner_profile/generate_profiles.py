@@ -4,10 +4,12 @@ import io
 import json
 import math
 import sys
+import time
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
+from openai import APIConnectionError, InternalServerError, RateLimitError
 from pydantic import BaseModel, Field, ValidationError
 
 from fabula_dataset.types import LearnerProfile, LearnerProfileConstraints
@@ -16,6 +18,10 @@ from fabula_dataset.wrapper import call_llm
 MAX_PROFILES = 100
 MAX_PER_REQUEST = 20
 MAX_EXTRA_ATTEMPTS = 2
+# APITimeoutError is a subclass of APIConnectionError, so it is covered too.
+TRANSIENT_API_ERRORS = (APIConnectionError, RateLimitError, InternalServerError)
+BACKOFF_BASE_SECONDS = 5
+BACKOFF_MAX_SECONDS = 60
 
 
 class LLMResponse(BaseModel):
@@ -88,15 +94,29 @@ def log_to_stderr(message: str) -> None:
     print(message, file=sys.stderr)
 
 
+class PartialGenerationError(RuntimeError):
+    """Raised when fewer profiles than requested were generated.
+
+    `profiles` holds the ones that were accepted, so callers can keep them.
+    """
+
+    def __init__(self, message: str, profiles: list[LearnerProfile]):
+        super().__init__(message)
+        self.profiles = profiles
+
+
 def generate_profiles(
     total: int,
     constraints: LearnerProfileConstraints | None = None,
     log: Callable[[str], None] = log_to_stderr,
     on_rejected: Callable[[LearnerProfile], None] | None = None,
+    max_attempts: int | None = None,
 ) -> list[LearnerProfile]:
     fixed = constraints.fixed_values() if constraints else {}
     collected: list[LearnerProfile] = []
-    max_attempts = math.ceil(total / MAX_PER_REQUEST) + MAX_EXTRA_ATTEMPTS
+    if max_attempts is None:
+        max_attempts = math.ceil(total / MAX_PER_REQUEST) + MAX_EXTRA_ATTEMPTS
+    api_failures = 0
 
     for attempt in range(1, max_attempts + 1):
         if len(collected) >= total:
@@ -111,6 +131,14 @@ def generate_profiles(
             )
         except ValidationError as e:
             log(f"Attempt {attempt}: invalid response. {e}")
+            continue
+        except TRANSIENT_API_ERRORS as e:
+            api_failures += 1
+            wait = min(BACKOFF_BASE_SECONDS * 2 ** (api_failures - 1), BACKOFF_MAX_SECONDS)
+            log(f"Attempt {attempt}: API error ({type(e).__name__}: {e}).")
+            if attempt < max_attempts:
+                log(f"Retrying in {wait}s...")
+                time.sleep(wait)
             continue
 
         profiles = response.profiles if isinstance(response, LLMResponse) else []
@@ -139,8 +167,9 @@ def generate_profiles(
             )
 
     if len(collected) != total:
-        raise RuntimeError(
-            f"Expected {total} profiles but only generated {len(collected)} after {max_attempts} attempts."
+        raise PartialGenerationError(
+            f"Expected {total} profiles but only generated {len(collected)} after {max_attempts} attempts.",
+            collected,
         )
     return collected
 

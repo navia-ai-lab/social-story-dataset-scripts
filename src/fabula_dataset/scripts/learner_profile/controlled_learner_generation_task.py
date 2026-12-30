@@ -1,23 +1,28 @@
-"""Generate learner profiles for every combination of nationality, age and gender.
+"""Generate exactly --count learner profiles for every nationality/age/gender combination.
 
-Each combination is one `generate_profiles` call with those three values fixed.
+Each combination is filled with `generate_profiles` calls with those three values
+fixed, with --workers combinations running in parallel. Combinations that come
+back short are retried, partial batches are kept, and new profiles are appended
+to the JSONL output as each combination finishes. If some combinations are still
+short at the end, re-run with --resume <file> to top up only what is missing.
 """
 
 import argparse
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from itertools import product
 from pathlib import Path
-
-from openai import APIConnectionError, InternalServerError, RateLimitError
+from typing import TextIO
 
 from fabula_dataset.scripts.learner_profile.generate_profiles import (
+    PartialGenerationError,
     generate_profiles,
     profile_count,
-    save_profiles_to_csv,
 )
 from fabula_dataset.types import LearnerProfile, LearnerProfileConstraints
+from fabula_dataset.utils import load_jsonl, save_jsonl
 
 NATIONALITIES = [
     "Indian",
@@ -39,13 +44,24 @@ NATIONALITIES = [
 AGES = range(3, 18)
 GENDERS = ["male", "female"]
 DEFAULT_COUNT = 5
+DEFAULT_MAX_ROUNDS = 5
+DEFAULT_WORKERS = 16
+
+Combination = tuple[str, int, str]
+Key = tuple[str, int, str]
+
+
+def combination_key(nationality: str, age: int, gender: str) -> Key:
+    return (nationality.strip().casefold(), age, gender)
+
+
+def profile_key(profile: LearnerProfile) -> Key:
+    return combination_key(profile.nationality or "", profile.age, profile.gender.value)
 
 
 def count_table(profiles: list[LearnerProfile]) -> str:
     """Nationality (rows) by age (columns), each cell showing male/female counts."""
-    counts = Counter(
-        ((p.nationality or "").casefold(), p.age, p.gender.value) for p in profiles
-    )
+    counts = Counter(profile_key(p) for p in profiles)
     name_width = max(len(n) for n in NATIONALITIES)
 
     def row(label: str, cells: list) -> str:
@@ -53,12 +69,17 @@ def count_table(profiles: list[LearnerProfile]) -> str:
 
     lines = [row("M/F", [*AGES, "Total"])]
     for nationality in NATIONALITIES:
-        key = nationality.casefold()
         cells = [
-            "/".join(str(counts[(key, age, gender)]) for gender in GENDERS)
+            "/".join(
+                str(counts[combination_key(nationality, age, gender)])
+                for gender in GENDERS
+            )
             for age in AGES
         ]
-        total = sum(counts[(key, a, g)] for a, g in product(AGES, GENDERS))
+        total = sum(
+            counts[combination_key(nationality, a, g)]
+            for a, g in product(AGES, GENDERS)
+        )
         lines.append(row(nationality, [*cells, total]))
 
     return "\n".join(lines)
@@ -66,7 +87,131 @@ def count_table(profiles: list[LearnerProfile]) -> str:
 
 def default_output_path() -> Path:
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
-    return Path("output") / f"controlled-learners-{timestamp}.csv"
+    return Path("output") / f"controlled-learners-{timestamp}.jsonl"
+
+
+def load_existing(
+    path: Path, combinations: list[Combination], count: int
+) -> dict[Key, list[LearnerProfile]]:
+    """Load a previous run into per-combination buckets.
+
+    Exits instead of silently dropping data if the file contains profiles that
+    do not belong to any combination or cells that already exceed `count`.
+    """
+    buckets: dict[Key, list[LearnerProfile]] = {
+        combination_key(*c): [] for c in combinations
+    }
+    unknown = 0
+    for profile in load_jsonl(path, LearnerProfile):
+        bucket = buckets.get(profile_key(profile))
+        if bucket is None:
+            unknown += 1
+        else:
+            bucket.append(profile)
+
+    over = [
+        f"{key[0]}, age {key[1]}, {key[2]}: {len(b)}"
+        for key, b in buckets.items()
+        if len(b) > count
+    ]
+    if unknown or over:
+        problems = []
+        if unknown:
+            problems.append(f"{unknown} profiles match no combination")
+        if over:
+            problems.append(f"cells above --count {count}: " + "; ".join(over))
+        sys.exit(f"Cannot resume from {path}: " + ". ".join(problems))
+
+    return buckets
+
+
+def fill(
+    combination: Combination, missing: int, max_rounds: int
+) -> list[LearnerProfile]:
+    """Generate up to `missing` profiles for one combination.
+
+    Runs in a worker thread: it only returns the new profiles and never touches
+    shared state, so the main thread is the only one that writes the output file.
+    Partial results are kept between rounds.
+    """
+    nationality, age, gender = combination
+    label = f"{nationality}, age {age}, {gender}"
+    constraints = LearnerProfileConstraints(
+        nationality=nationality, age=age, gender=gender
+    )
+
+    def log(message: str) -> None:
+        print(f"  [{label}] {message}", file=sys.stderr, flush=True)
+
+    collected: list[LearnerProfile] = []
+    for round_number in range(1, max_rounds + 1):
+        remaining = missing - len(collected)
+        if remaining <= 0:
+            break
+        if round_number > 1:
+            log(f"round {round_number}/{max_rounds}: {remaining} missing")
+        try:
+            new = generate_profiles(remaining, constraints, log=log)
+        except PartialGenerationError as e:
+            log(f"short: {e}")
+            new = e.profiles
+        # Matching is case-insensitive, so store the canonical spelling.
+        for profile in new:
+            profile.nationality = nationality
+        collected.extend(new)
+
+    return collected
+
+
+def write_atomically(profiles: list[LearnerProfile], path: Path) -> None:
+    """Rewrite `path` without risking the existing data if interrupted midway."""
+    tmp = path.with_name(path.name + ".tmp")
+    save_jsonl(profiles, tmp)
+    tmp.replace(path)
+
+
+def run_pass(
+    label: str,
+    todo: list[Combination],
+    buckets: dict[Key, list[LearnerProfile]],
+    args: argparse.Namespace,
+    out: TextIO,
+) -> None:
+    """Fill `todo` combinations in parallel; only this (main) thread writes `out`."""
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = {
+            pool.submit(
+                fill,
+                combination,
+                args.count - len(buckets[combination_key(*combination)]),
+                args.max_rounds,
+            ): combination
+            for combination in todo
+        }
+        try:
+            for number, future in enumerate(as_completed(futures), start=1):
+                combination = futures[future]
+                nationality, age, gender = combination
+                bucket = buckets[combination_key(*combination)]
+                new = future.result()
+                bucket.extend(new)
+                for profile in new:
+                    out.write(profile.model_dump_json() + "\n")
+                out.flush()
+                status = "ok" if len(bucket) >= args.count else "short"
+                print(
+                    f"[{label} {number}/{len(todo)}] {nationality}, age {age}, "
+                    f"{gender}: {len(bucket)}/{args.count} {status}",
+                    flush=True,
+                )
+        except KeyboardInterrupt:
+            print(
+                "Interrupted: cancelling queued combinations "
+                "(in-flight calls may take a moment)...",
+                file=sys.stderr,
+            )
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
 
 
 def main():
@@ -75,7 +220,7 @@ def main():
         "filename",
         type=Path,
         nargs="?",
-        help="Output CSV filename (default: output/controlled-learners-<timestamp>.csv)",
+        help="Output JSONL filename (default: output/controlled-learners-<timestamp>.jsonl)",
     )
     parser.add_argument(
         "--count",
@@ -83,47 +228,93 @@ def main():
         default=DEFAULT_COUNT,
         help=f"Profiles per nationality/age/gender combination (default: {DEFAULT_COUNT})",
     )
-    args = parser.parse_args()
-    path = args.filename or default_output_path()
-
-    combinations = list(product(NATIONALITIES, AGES, GENDERS))
-    print(
-        f"{len(combinations)} combinations x {args.count} = "
-        f"{len(combinations) * args.count} profiles"
+    parser.add_argument(
+        "--max-rounds",
+        type=int,
+        default=DEFAULT_MAX_ROUNDS,
+        help=(
+            "generate_profiles calls per combination before moving on; incomplete "
+            f"combinations get the same number again at the end (default: {DEFAULT_MAX_ROUNDS})"
+        ),
     )
-    profiles: list[LearnerProfile] = []
-    failed: list[str] = []
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        metavar="FILE",
+        help="Existing JSONL output to top up; only missing profiles are generated "
+        "and the file is updated in place",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=DEFAULT_WORKERS,
+        help=f"Combinations generated in parallel, i.e. concurrent LLM calls (default: {DEFAULT_WORKERS})",
+    )
+    args = parser.parse_args()
+    if args.resume and args.filename:
+        parser.error("pass either a filename or --resume, not both")
+    if args.max_rounds < 1:
+        parser.error("--max-rounds must be at least 1")
+    if args.workers < 1:
+        parser.error("--workers must be at least 1")
 
-    for number, (nationality, age, gender) in enumerate(combinations, start=1):
-        label = f"{nationality}, age {age}, {gender}"
-        print(f"[{number}/{len(combinations)}] {label}", flush=True)
-        constraints = LearnerProfileConstraints(
-            nationality=nationality, age=age, gender=gender
-        )
+    combinations: list[Combination] = list(product(NATIONALITIES, AGES, GENDERS))
+    if args.resume:
+        path = args.resume
+        buckets = load_existing(path, combinations, args.count)
+    else:
+        path = args.filename or default_output_path()
+        if path.exists():
+            sys.exit(
+                f"{path} already exists. Use --resume {path} to top it up, "
+                "or choose another filename."
+            )
+        buckets = {combination_key(*c): [] for c in combinations}
 
-        try:
-            profiles.extend(generate_profiles(args.count, constraints))
-        except (
-            RuntimeError,
-            APIConnectionError,
-            RateLimitError,
-            InternalServerError,
-        ) as e:
-            print(f"  failed: {e}", file=sys.stderr)
-            failed.append(label)
-            continue
+    def all_profiles() -> list[LearnerProfile]:
+        return [p for bucket in buckets.values() for p in bucket]
 
-        # Saved after every combination so an interrupted run keeps what it has.
-        save_profiles_to_csv(profiles, path)
+    def incomplete() -> list[Combination]:
+        return [c for c in combinations if len(buckets[combination_key(*c)]) < args.count]
 
+    target = len(combinations) * args.count
+    have = len(all_profiles())
+    print(
+        f"{len(combinations)} combinations x {args.count} = {target} profiles, "
+        f"{args.workers} workers -> {path}"
+        + (f" ({have} already there)" if have else "")
+    )
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        # New profiles are appended as each combination finishes, so an
+        # interrupted run keeps everything completed so far (resume with --resume).
+        with path.open("a", encoding="utf-8") as out:
+            for pass_number, label in enumerate(["first pass", "retry pass"]):
+                todo = incomplete()
+                if not todo:
+                    break
+                if pass_number > 0:
+                    print(f"\nRetrying {len(todo)} incomplete combinations...")
+                run_pass(label, todo, buckets, args, out)
+    finally:
+        # Rewrite once in combination order (also after Ctrl-C).
+        write_atomically(all_profiles(), path)
+
+    profiles = all_profiles()
     print(f"\n{count_table(profiles)}\n")
-    if profiles:
-        unique_names = len({p.name.strip().casefold() for p in profiles})
-        print(f"{len(profiles)} profiles ({unique_names} unique names) saved to {path}")
-    if failed:
+    unique_names = len({p.name.strip().casefold() for p in profiles})
+    print(f"{len(profiles)}/{target} profiles ({unique_names} unique names) saved to {path}")
+
+    short = incomplete()
+    if short:
+        details = "; ".join(
+            f"{n}, age {a}, {g}: {len(buckets[combination_key(n, a, g)])}/{args.count}"
+            for n, a, g in short
+        )
         sys.exit(
-            f"{len(failed)} of {len(combinations)} combinations failed: "
-            + "; ".join(failed)
+            f"{len(short)} of {len(combinations)} combinations are short: {details}\n"
+            f"Re-run with --resume {path} --count {args.count} to top them up."
         )
 
 
