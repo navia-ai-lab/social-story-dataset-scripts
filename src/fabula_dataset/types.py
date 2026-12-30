@@ -196,3 +196,20 @@ class LearnerProfile(BaseModel):
         if set(self.primaryEnvironment) & set(self.secondaryEnvironment):
             raise ValueError("Environments in primary cannot also be in secondary")
         return self
+
+
+class _LearnerId(BaseModel):
+    learner_id: int = Field(ge=1)
+
+
+class LearnerRecord(LearnerProfile, _LearnerId):
+    """A stored learner profile with its id.
+
+    Kept separate from LearnerProfile, which is also the schema the LLM fills in, so the model
+    never generates ids. Ids are assigned once and never change, so stories and judge results can
+    refer to a learner by id. (_LearnerId is a base class only so learner_id is the first key.)
+    """
+
+    @classmethod
+    def from_profile(cls, profile: LearnerProfile, learner_id: int) -> "LearnerRecord":
+        return cls.model_validate({"learner_id": learner_id, **profile.model_dump()})

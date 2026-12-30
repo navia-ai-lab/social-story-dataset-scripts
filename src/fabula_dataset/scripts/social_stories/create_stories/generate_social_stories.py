@@ -14,9 +14,9 @@ profile. Every response is checked and failures are retried with the problems fe
                  sentences detected in code) and descriptive >= 4 x coaching
 
 Stories are appended as they finish; re-running skips pairs that already have a story, so an
-interrupted or partly failed run can simply be re-run. Learners are identified by their line
-number in the learners file (`L-<line>`), so that file must not change once stories exist; a
-resumed run checks this and stops if a line now holds a different learner.
+interrupted or partly failed run can simply be re-run. Learners are identified by their
+learner_id (story ids look like STORY-L<learner_id>-<scenario_id>); files without ids can be
+fixed with the add_learner_ids script.
 
 Example:
   python -m fabula_dataset.scripts.social_stories.create_stories.generate_social_stories \\
@@ -29,6 +29,7 @@ import random
 import re
 import sys
 import time
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass
@@ -36,7 +37,7 @@ from itertools import islice, product
 from pathlib import Path
 from typing import get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from fabula_dataset.scripts.learner_profile.generate_profiles import (
     BACKOFF_BASE_SECONDS,
@@ -54,7 +55,7 @@ from fabula_dataset.scripts.social_stories.create_scenarios.generate_scenarios i
 )
 from fabula_dataset.scripts.social_stories.create_scenarios.seed_checks import LLMModel
 from fabula_dataset.scripts.social_stories.create_scenarios.types import Scenario
-from fabula_dataset.types import LearnerProfile
+from fabula_dataset.types import LearnerProfile, LearnerRecord
 from fabula_dataset.utils import load_jsonl
 from fabula_dataset.wrapper import call_llm
 
@@ -68,19 +69,20 @@ MAX_PAGES = 12
 # ----------------------------------------------------------------------------- ids
 
 
-def load_learners(path: Path) -> list[tuple[str, LearnerProfile]]:
-    """Profiles with their id, `L-<line number>` (1-based line in the learners JSONL).
-
-    Profiles have no id field, so the line number is the id. It is only meaningful for this
-    exact file: do not reorder or rewrite it (e.g. with the learner script's --resume) once
-    stories have been generated from it.
-    """
-    learners = []
-    with path.open(encoding="utf-8") as f:
-        for line_number, line in enumerate(f, start=1):
-            if line.strip():
-                profile = LearnerProfile.model_validate_json(line)
-                learners.append((f"L-{line_number}", profile))
+def load_learners(path: Path) -> list[LearnerRecord]:
+    """Learner profiles with their learner_id (exits if any are missing or duplicated)."""
+    try:
+        learners = load_jsonl(path, LearnerRecord)
+    except ValidationError as e:
+        if any(err["loc"] == ("learner_id",) for err in e.errors()):
+            sys.exit(
+                f"{path} has profiles without a learner_id. Add them first with:\n"
+                f"  uv run poe add-learner-ids {path}"
+            )
+        raise
+    duplicates = [i for i, n in Counter(r.learner_id for r in learners).items() if n > 1]
+    if duplicates:
+        sys.exit(f"{path} has duplicate learner_ids: {sorted(duplicates)[:10]}")
     return learners
 
 
@@ -486,8 +488,9 @@ def problems(response: StoryResponse, profile: LearnerProfile, targets: Readabil
 
 class Story(BaseModel):
     id: str
-    learner_id: str
-    # Stored so a resumed run can tell if the learners file changed under the line-number ids.
+    learner_id: int
+    # Stored so a resumed run can tell if it was given a different learners file whose ids
+    # overlap with the one these stories were generated from.
     learner_name: str
     scenario_id: str
     seed_id: str
@@ -504,16 +507,19 @@ class Story(BaseModel):
 
 @dataclass(frozen=True)
 class Job:
-    profile: LearnerProfile
-    learner_id: str
+    profile: LearnerRecord
     scenario: Scenario
 
     @property
+    def learner_id(self) -> int:
+        return self.profile.learner_id
+
+    @property
     def story_id(self) -> str:
-        return f"STORY-{self.learner_id}-{self.scenario.id}"
+        return f"STORY-L{self.learner_id}-{self.scenario.id}"
 
 
-STORY_ID_RE = re.compile(r"^STORY-(?P<learner>L-\d+)-(?P<scenario>.+)$")
+STORY_ID_RE = re.compile(r"^STORY-L(?P<learner>\d+)-(?P<scenario>.+)$")
 
 
 def generate(job: Job, model: LLMModel) -> Story | None:
@@ -576,9 +582,9 @@ def generate(job: Job, model: LLMModel) -> Story | None:
 # ----------------------------------------------------------------------------- io
 
 
-def read_done(path: Path) -> dict[str, tuple[str, str | None]]:
+def read_done(path: Path) -> dict[str, tuple[int, str | None]]:
     """Story id -> (learner_id, learner_name) for every story already written."""
-    done: dict[str, tuple[str, str | None]] = {}
+    done: dict[str, tuple[int, str | None]] = {}
     if path.exists():
         with path.open(encoding="utf-8") as f:
             for line in f:
@@ -590,31 +596,35 @@ def read_done(path: Path) -> dict[str, tuple[str, str | None]]:
     return done
 
 
-def check_learners_unchanged(
-    done: dict[str, tuple[str, str | None]],
-    learners: list[tuple[str, LearnerProfile]],
+def check_same_learners(
+    done: dict[str, tuple[int, str | None]],
+    learners: list[LearnerRecord],
     learners_path: Path,
     out_path: Path,
 ) -> None:
-    """Exit if existing stories point at lines that now hold a different learner."""
-    names = {lid: profile.name for lid, profile in learners}
+    """Exit if existing stories use learner_ids that belong to a different learner here.
+
+    Catches resuming an output with a different learners file whose ids overlap (e.g. two
+    separate generation runs, both numbered from 1). Ids missing from this file are fine: the
+    file may be a subset.
+    """
+    names = {r.learner_id: r.name for r in learners}
     mismatched = sorted(
         {
-            (lid, name, names.get(lid))
+            (lid, name, names[lid])
             for lid, name in done.values()
-            if name is not None and names.get(lid) != name
-        },
-        key=lambda m: int(m[0].removeprefix("L-")),
+            if name is not None and lid in names and names[lid] != name
+        }
     )
     if mismatched:
         examples = "; ".join(
-            f"{lid}: story has {name!r}, file has {now!r}" for lid, name, now in mismatched[:5]
+            f"learner_id {lid}: story has {name!r}, file has {now!r}"
+            for lid, name, now in mismatched[:5]
         )
         sys.exit(
-            f"{learners_path} does not match the learners {out_path} was generated from "
-            f"({len(mismatched)} learner ids differ, e.g. {examples}). Learner ids are line "
-            "numbers, so the learners file must not be reordered or edited. Use the original "
-            "file or a different --out."
+            f"{learners_path} is not the learners file {out_path} was generated from "
+            f"({len(mismatched)} learner_ids belong to different learners, e.g. {examples}). "
+            "Use the original learners file or a different --out."
         )
 
 
@@ -687,15 +697,15 @@ def main():
 
     drop_partial_last_line(args.out)
     done = read_done(args.out)
-    check_learners_unchanged(done, learners, args.learners, args.out)
+    check_same_learners(done, learners, args.learners, args.out)
     # Count only this run's pairs (e.g. --scenarios may be a subset of what was run before).
-    learner_ids = {lid for lid, _ in learners}
+    learner_ids = {r.learner_id for r in learners}
     scenario_ids = {s.id for s in scenarios}
     done_here = sum(
         1
         for story_id in done
         if (m := STORY_ID_RE.match(story_id))
-        and m["learner"] in learner_ids
+        and int(m["learner"]) in learner_ids
         and m["scenario"] in scenario_ids
     )
     total = len(learners) * len(scenarios)
@@ -703,8 +713,8 @@ def main():
 
     def pending_jobs() -> Iterator[Job]:
         # Learner-major order: each learner's m stories are generated together.
-        for (lid, profile), scenario in product(learners, scenarios):
-            job = Job(profile, lid, scenario)
+        for profile, scenario in product(learners, scenarios):
+            job = Job(profile, scenario)
             if job.story_id not in done:
                 yield job
 

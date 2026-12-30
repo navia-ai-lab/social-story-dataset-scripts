@@ -5,23 +5,35 @@ fixed, with --workers combinations running in parallel. Combinations that come
 back short are retried, partial batches are kept, and new profiles are appended
 to the JSONL output as each combination finishes. If some combinations are still
 short at the end, re-run with --resume <file> to top up only what is missing.
+
+Every profile gets a learner_id: an integer counting up from 1 in the order
+profiles are accepted. A resumed run continues after the highest existing id, and
+ids never change, even though the file is rewritten in combination order.
 """
 
 import argparse
 import sys
 from collections import Counter
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from itertools import count as count_from
 from itertools import product
 from pathlib import Path
 from typing import TextIO
+
+from pydantic import ValidationError
 
 from fabula_dataset.scripts.learner_profile.generate_profiles import (
     PartialGenerationError,
     generate_profiles,
     profile_count,
 )
-from fabula_dataset.types import LearnerProfile, LearnerProfileConstraints
+from fabula_dataset.types import (
+    LearnerProfile,
+    LearnerProfileConstraints,
+    LearnerRecord,
+)
 from fabula_dataset.utils import load_jsonl, save_jsonl
 
 NATIONALITIES = [
@@ -92,17 +104,31 @@ def default_output_path() -> Path:
 
 def load_existing(
     path: Path, combinations: list[Combination], count: int
-) -> dict[Key, list[LearnerProfile]]:
+) -> dict[Key, list[LearnerRecord]]:
     """Load a previous run into per-combination buckets.
 
     Exits instead of silently dropping data if the file contains profiles that
-    do not belong to any combination or cells that already exceed `count`.
+    do not belong to any combination or cells that already exceed `count`, and
+    if profiles are missing a learner_id or share one.
     """
-    buckets: dict[Key, list[LearnerProfile]] = {
+    buckets: dict[Key, list[LearnerRecord]] = {
         combination_key(*c): [] for c in combinations
     }
+    try:
+        records = load_jsonl(path, LearnerRecord)
+    except ValidationError as e:
+        if any(err["loc"] == ("learner_id",) for err in e.errors()):
+            sys.exit(
+                f"{path} has profiles without a learner_id. Add them first with:\n"
+                f"  uv run poe add-learner-ids {path}"
+            )
+        raise
+    duplicates = [i for i, n in Counter(r.learner_id for r in records).items() if n > 1]
+    if duplicates:
+        sys.exit(f"Cannot resume from {path}: duplicate learner_ids {sorted(duplicates)[:10]}")
+
     unknown = 0
-    for profile in load_jsonl(path, LearnerProfile):
+    for profile in records:
         bucket = buckets.get(profile_key(profile))
         if bucket is None:
             unknown += 1
@@ -163,7 +189,7 @@ def fill(
     return collected
 
 
-def write_atomically(profiles: list[LearnerProfile], path: Path) -> None:
+def write_atomically(profiles: list[LearnerRecord], path: Path) -> None:
     """Rewrite `path` without risking the existing data if interrupted midway."""
     tmp = path.with_name(path.name + ".tmp")
     save_jsonl(profiles, tmp)
@@ -173,11 +199,16 @@ def write_atomically(profiles: list[LearnerProfile], path: Path) -> None:
 def run_pass(
     label: str,
     todo: list[Combination],
-    buckets: dict[Key, list[LearnerProfile]],
+    buckets: dict[Key, list[LearnerRecord]],
     args: argparse.Namespace,
     out: TextIO,
+    ids: Iterator[int],
 ) -> None:
-    """Fill `todo` combinations in parallel; only this (main) thread writes `out`."""
+    """Fill `todo` combinations in parallel; only this (main) thread writes `out`.
+
+    learner_ids are taken from `ids` here, in the main thread, as profiles arrive,
+    so they are unique and never change afterwards.
+    """
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {
             pool.submit(
@@ -193,7 +224,10 @@ def run_pass(
                 combination = futures[future]
                 nationality, age, gender = combination
                 bucket = buckets[combination_key(*combination)]
-                new = future.result()
+                new = [
+                    LearnerRecord.from_profile(profile, next(ids))
+                    for profile in future.result()
+                ]
                 bucket.extend(new)
                 for profile in new:
                     out.write(profile.model_dump_json() + "\n")
@@ -269,10 +303,15 @@ def main():
                 f"{path} already exists. Use --resume {path} to top it up, "
                 "or choose another filename."
             )
-        buckets = {combination_key(*c): [] for c in combinations}
+        buckets: dict[Key, list[LearnerRecord]] = {
+            combination_key(*c): [] for c in combinations
+        }
 
-    def all_profiles() -> list[LearnerProfile]:
+    def all_profiles() -> list[LearnerRecord]:
         return [p for bucket in buckets.values() for p in bucket]
+
+    # New profiles continue after the highest existing id (ids start at 1).
+    ids = count_from(max((p.learner_id for p in all_profiles()), default=0) + 1)
 
     def incomplete() -> list[Combination]:
         return [c for c in combinations if len(buckets[combination_key(*c)]) < args.count]
@@ -296,7 +335,7 @@ def main():
                     break
                 if pass_number > 0:
                     print(f"\nRetrying {len(todo)} incomplete combinations...")
-                run_pass(label, todo, buckets, args, out)
+                run_pass(label, todo, buckets, args, out, ids)
     finally:
         # Rewrite once in combination order (also after Ctrl-C).
         write_atomically(all_profiles(), path)
