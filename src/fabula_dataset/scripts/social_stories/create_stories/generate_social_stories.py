@@ -12,8 +12,9 @@ Each story's perspective (first or third person, --third-person-share) and openi
 picked in code, reproducibly per story id. Every response is checked and failures are retried
 with the problems fed back:
   readability:   page count, sentences per page, words per sentence
-  banned words:  second person, authoritarian words, "will try to", diagnostic labels, stock
-                 reassurance ("is safe", "feels calm", ...), naming the country they live in
+  banned words:  second person, authoritarian words, "will try to", diagnostic labels, therapy
+                 jargon ("sensory", "regulate", ...), stock reassurance ("feels calm", "is
+                 okay", a bare "I am safe." closer), naming the country they live in
   placeholders:  no {...} or [...] left
   perspective:   third person: no "I/me/my/we" outside quotes and the name is used;
                  first person: no "My name is ..." opener and no referring to the learner by name
@@ -361,8 +362,10 @@ helpful response works. No new information, and no generic reassurance or stock 
 ### TONE
 - NEVER use "you", "your", "must", "should", "have to", "always", or "never".
 - NEVER use "will try to" to soften instructions; use definitive but gentle statements.
-- Vary the wording: avoid "is safe", "stays safe", "feels calm", "stays calm", "feels good" and \
-"is okay". Describe concretely what happens instead.
+- Words like "safe", "safety" and "calm" are fine when they carry real information, especially \
+in stories about safety (e.g. "Seatbelts keep me safe in the car.", "Mama helps me cross the road \
+safely."). Do not use them as filler reassurance ("I am safe.", "Everyone feels calm.", \
+"This is okay.").
 
 ### WHAT TO AVOID
 - **NO LITERAL INACCURACY:** Words must mean exactly what they say. Absolutely NO idioms, \
@@ -372,6 +375,10 @@ horses", "it's raining cats and dogs", or "in a split second").
 think this is fun").
 - DO NOT list rules, commands, or demands disguised as sentences.
 - DO NOT reference autism, diagnoses, or clinical labels in the story text.
+- DO NOT copy clinical or therapy terms from the profile ("sensory", "input", "regulate", \
+"stimulation", "proprioceptive", "vestibular", "trigger"). Use everyday words a child would use \
+(e.g. "a squishy ball" rather than "a sensory ball", "loud sounds hurt my ears" rather than \
+"auditory overload").
 
 ### EXAMPLES OF VALID 10.4 SOCIAL STORIES
 (Content and tone only. They are written in first person; your story must use the perspective, \
@@ -475,17 +482,29 @@ BANNED_PATTERNS = [
         ),
         "clinical label",
     ),
+    # Terms copied from the profile's sensory fields ("Squishy balls give sensory input.").
+    (
+        re.compile(
+            r"\b(?:sensory|proprioceptiv\w*|vestibular|(?:self-|dys)?regulat\w*"
+            r"|(?:over-?|under-?)?stimulat\w*|stimming|hyper-?sensitiv\w*|hypo-?sensitiv\w*"
+            r"|triggers?|triggered)\b",
+            re.I,
+        ),
+        "clinical or therapy term (use everyday words)",
+    ),
 ]
 LEFTOVER_PLACEHOLDER_RE = re.compile(r"\{[^{}]*\}|\[[^\[\]]*\]|[{}]")
 # Perception verbs: "I can see the screen" describes, it does not coach.
 PERCEPTION = r"see|hear|feel|smell|taste|notice|watch|look"
 
-# Stock reassurance that appeared in a large share of the first SET-A stories.
+# Stock reassurance that appeared in a large share of the first SET-A stories. Banning every
+# "is safe" made the model drop "safe" altogether, even from safety stories, so "safe" is only
+# rejected as a bare closer on the last page ("I am safe.", "Hira stays safe."); "Seatbelts keep
+# me safe in the car." is fine anywhere.
 STOCK_PHRASES_RE = re.compile(
-    r"\b(?:i am safe here|(?:is|am|are|stays?|feels?) safe|(?:feels?|stays?) calm"
-    r"|feels? good|(?:is|am|are) okay)\b",
-    re.I,
+    r"\b(?:i am safe here|(?:feels?|stays?) calm|feels? good|(?:is|am|are) okay)\b", re.I
 )
+SAFE_CLOSER_RE = re.compile(r"\b(?:is|am|are|stays?|feels?) safe(?: here| now| too)?[.!]", re.I)
 # Nationality says nothing about where the learner lives, so stories must not place them in a
 # country ("I attend school in Kenya"). Covers the nationalities in the learner generation.
 COUNTRIES = [
@@ -626,7 +645,9 @@ def problems(response: StoryResponse, targets: Readability, voice: Voice) -> lis
         if hits:
             found.append(f"Remove {reason} ({', '.join(hits)}).")
 
-    stock = sorted({m.group(0).lower() for m in STOCK_PHRASES_RE.finditer(text)})
+    stock = {m.group(0).lower() for m in STOCK_PHRASES_RE.finditer(text)}
+    stock |= {m.group(0).lower().rstrip(".!") for m in SAFE_CLOSER_RE.finditer(pages[-1])}
+    stock = sorted(stock)
     if stock:
         found.append(
             f"Remove stock reassurance phrases ({', '.join(stock)}); describe concretely what "
