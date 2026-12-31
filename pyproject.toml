@@ -30,6 +30,7 @@ add-learner-ids = "python -m fabula_dataset.scripts.learner_profile.add_learner_
 scenario-seeds = "python -m fabula_dataset.scripts.social_stories.create_scenarios.generate_scenario_seeds"
 scenarios = "python -m fabula_dataset.scripts.social_stories.create_scenarios.generate_scenarios"
 social-stories = "python -m fabula_dataset.scripts.social_stories.create_stories.generate_social_stories"
+bulk-social-stories = "python -m fabula_dataset.scripts.social_stories.create_stories.bulk_generate_social_stories"
 
 [dependency-groups]
 dev = [
