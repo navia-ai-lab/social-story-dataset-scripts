@@ -60,8 +60,10 @@ from fabula_dataset.scripts.social_stories.create_stories.generate_social_storie
     DEFAULT_THIRD_PERSON_SHARE,
     SCENARIOS_PATH,
     Job,
+    MultiStoryResponse,
     Story,
     StoryResponse,
+    build_multi_prompt,
     load_learners,
     make_story,
     prepare,
@@ -82,6 +84,7 @@ DEFAULT_CONCURRENCY = 500
 DEFAULT_TIMEOUT = 600
 DEFAULT_REPORT_EVERY = 30
 CONNECTIONS_PER_CLIENT = 50
+DEFAULT_STORIES_PER_CALL = 5
 # Transient API errors are retried with backoff without using up one of the ATTEMPTS (those are
 # for bad or rejected stories), up to this many times per story.
 MAX_API_RETRIES = 8
@@ -102,6 +105,7 @@ FIELDS = [
     "in_flight",
     "api_errors",
     "bad_responses",  # invalid JSON / schema, empty responses
+    "answers",  # stories returned by the model and checked
     "rejected",  # failed the story checks (then retried with feedback)
     "finished",  # 1 when the shard process is done, -1 on a fatal error
 ]
@@ -202,7 +206,8 @@ class ShardConfig:
     third_person_share: float
     limit: int | None
     base_url: str
-    shard_row: int  # this shard's row in the shared stats array
+    shard_row: int
+    stories_per_call: int = 1  # this shard's row in the shared stats array
 
 
 class Stats:
@@ -250,6 +255,7 @@ async def agenerate(job: Job, client, stats: Stats, log: TextIO) -> Story | None
         if not isinstance(response, StoryResponse):
             stats.add("bad_responses")
             continue
+        stats.add("answers")
         issues = problems(response, targets, voice)
         if not issues:
             return make_story(job, response, targets, voice, MODEL_NAME, attempt)
@@ -257,6 +263,81 @@ async def agenerate(job: Job, client, stats: Stats, log: TextIO) -> Story | None
         log.write(f"{job.story_id} attempt {attempt} rejected: {'; '.join(issues)}\n")
         feedback = rejection_feedback(issues)
     return None
+
+
+async def agenerate_group(
+    jobs: list[Job], client, stats: Stats, log: TextIO
+) -> list[Story | None]:
+    """Several stories for one learner per call; returns one result per job, in order.
+
+    Each story gets up to ATTEMPTS answers. After every call, stories that passed are kept and
+    the rest are asked for again together in the next call, each with its own rejection reasons.
+    """
+    if len(jobs) == 1:
+        return [await agenerate(jobs[0], client, stats, log)]
+
+    prepared = [prepare(job) for job in jobs]  # (targets, voice, single-story prompt)
+    targets = prepared[0][0]  # readability depends only on the learner
+    results: list[Story | None] = [None] * len(jobs)
+    attempts = [0] * len(jobs)
+    issues: list[list[str]] = [[] for _ in jobs]
+    api_failures = 0
+
+    while pending := [
+        i for i in range(len(jobs)) if results[i] is None and attempts[i] < ATTEMPTS
+    ]:
+        prompt = build_multi_prompt(
+            jobs[0].profile,
+            targets,
+            [(jobs[i].scenario, prepared[i][1], issues[i]) for i in pending],
+        )
+        label = f"{jobs[pending[0]].story_id} (+{len(pending) - 1})"
+        start = time.monotonic()
+        stats.add("in_flight")
+        try:
+            response = await acall_fanar_gateway(client, prompt, MultiStoryResponse)
+        except FATAL_ERRORS as e:
+            raise FatalAPIError(f"{type(e).__name__}: {e}") from e
+        except TRANSIENT_ERRORS as e:
+            api_failures += 1
+            stats.add("api_errors")
+            log.write(f"{label} api error {api_failures}: {type(e).__name__}: {e}\n")
+            if api_failures > MAX_API_RETRIES:
+                break
+            wait = min(BACKOFF_BASE_SECONDS * 2 ** (api_failures - 1), BACKOFF_MAX_SECONDS)
+            await asyncio.sleep(wait * random.uniform(0.5, 1.5))
+            continue
+        except Exception as e:  # invalid JSON / schema: an attempt for every story in the call
+            for i in pending:
+                attempts[i] += 1
+                issues[i] = []
+            stats.add("bad_responses")
+            log.write(f"{label} bad response: {type(e).__name__}: {str(e)[:300]}\n")
+            continue
+        finally:
+            stats.add("in_flight", -1)
+            stats.add("calls")
+            stats.add("call_seconds", time.monotonic() - start)
+
+        by_number = {s.situation: s for s in response.stories} if response else {}
+        for number, i in enumerate(pending, start=1):
+            attempts[i] += 1
+            stats.add("answers")
+            story = by_number.get(number)
+            targets_i, voice_i, _ = prepared[i]
+            if story is None:
+                found = [f"The story for situation {number} was missing from the response."]
+            else:
+                found = problems(story, targets_i, voice_i)
+            if found:
+                issues[i] = found
+                stats.add("rejected")
+                log.write(f"{jobs[i].story_id} attempt {attempts[i]} rejected: {'; '.join(found)}\n")
+            else:
+                results[i] = make_story(
+                    jobs[i], story, targets_i, voice_i, MODEL_NAME, attempts[i], len(pending)
+                )
+    return results
 
 
 def raise_open_file_limit(needed: int) -> None:
@@ -327,7 +408,20 @@ async def run_shard_async(cfg: ShardConfig, stats: Stats) -> None:
         make_async_fanar_client(CONNECTIONS_PER_CLIENT, cfg.timeout, cfg.base_url)
         for _ in range(n_clients)
     ]
-    queue = jobs() if cfg.limit is None else islice(jobs(), cfg.limit)
+    def groups(stream: Iterator[Job]) -> Iterator[list[Job]]:
+        """Up to stories_per_call consecutive jobs of the same learner."""
+        group: list[Job] = []
+        for job in stream:
+            if group and (
+                len(group) == cfg.stories_per_call or job.learner_id != group[0].learner_id
+            ):
+                yield group
+                group = []
+            group.append(job)
+        if group:
+            yield group
+
+    queue = groups(jobs() if cfg.limit is None else islice(jobs(), cfg.limit))
     fatal: list[BaseException] = []
 
     with (
@@ -337,24 +431,25 @@ async def run_shard_async(cfg: ShardConfig, stats: Stats) -> None:
 
         async def worker(client) -> None:
             # next() on the shared generator is safe: the event loop is single-threaded.
-            for job in queue:
+            for group in queue:
                 if fatal:
                     return
                 try:
-                    story = await agenerate(job, client, stats, log)
+                    stories = await agenerate_group(group, client, stats, log)
                 except FatalAPIError as e:
                     fatal.append(e)
                     return
                 except Exception as e:  # a bug, not an API problem: log it and keep going
-                    log.write(f"{job.story_id} unexpected {type(e).__name__}: {e}\n")
-                    story = None
-                if story is None:
-                    stats.add("failed")
-                else:
-                    # Single-threaded event loop: lines never interleave.
-                    out.write(story.model_dump_json() + "\n")
-                    out.flush()
-                    stats.add("ok")
+                    log.write(f"{group[0].story_id} unexpected {type(e).__name__}: {e}\n")
+                    stories = [None] * len(group)
+                for story in stories:
+                    if story is None:
+                        stats.add("failed")
+                    else:
+                        # Single-threaded event loop: lines never interleave.
+                        out.write(story.model_dump_json() + "\n")
+                        stats.add("ok")
+                out.flush()
 
         # SIGINT (Ctrl-C reaches every process in the group) or SIGTERM (from the parent, or
         # kill/systemd): stop at once. Calls in flight are dropped; their stories were never
@@ -453,12 +548,11 @@ def report(array, rows: list[int], started: float, last: dict) -> str:
     last.update(ok=ok, time=now)
     remaining = to_go - ok - failed
     eta = remaining / rate if rate > 0 else float("inf")
-    attempts = calls - total("api_errors")
     return (
         f"[{format_duration(now - started)}] {int(ok):,} ok + {int(failed):,} failed "
         f"/ {int(to_go):,} ({(ok + failed) / max(to_go, 1):.1%}) | {rate:,.1f} stories/s | "
         f"in flight {int(total('in_flight')):,} | avg call {seconds / max(calls, 1):.1f}s | "
-        f"rejected {total('rejected') / max(attempts, 1):.1%} of answers, "
+        f"rejected {total('rejected') / max(total('answers'), 1):.1%} of answers, "
         f"bad responses {int(total('bad_responses')):,}, api errors {int(total('api_errors')):,} "
         f"| ETA {format_duration(eta)}"
     )
@@ -500,11 +594,18 @@ def main():
         type=int,
         help="stop each shard after this many stories (for trial runs and ramp-up)",
     )
+    parser.add_argument(
+        "--stories-per-call",
+        type=int,
+        default=DEFAULT_STORIES_PER_CALL,
+        help="stories for the same learner generated in one LLM call (default: "
+        f"{DEFAULT_STORIES_PER_CALL}; 1 uses the single-story prompt). Can change between runs.",
+    )
     parser.add_argument("--report-every", type=float, default=DEFAULT_REPORT_EVERY)
     parser.add_argument("--base-url", default=FANAR_BASE_URL, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.shards < 1 or args.concurrency < 1:
-        parser.error("--shards and --concurrency must be at least 1")
+    if args.shards < 1 or args.concurrency < 1 or args.stories_per_call < 1:
+        parser.error("--shards, --concurrency and --stories-per-call must be at least 1")
     if not 0 <= args.third_person_share <= 1:
         parser.error("--third-person-share must be between 0 and 1")
     try:
@@ -531,7 +632,8 @@ def main():
     del learners, scenarios  # each shard process loads its own copy
 
     print(
-        f"shards {selected} of {args.shards}, {args.concurrency} calls in flight each "
+        f"shards {selected} of {args.shards}, {args.concurrency} calls in flight each, "
+        f"{args.stories_per_call} stories per call "
         f"(up to {len(selected) * args.concurrency:,} total) -> {args.out_dir}",
         flush=True,
     )
@@ -551,6 +653,7 @@ def main():
             args.limit_per_shard,
             args.base_url,
             shard_row=row,
+            stories_per_call=args.stories_per_call,
         )
         p = ctx.Process(target=run_shard, args=(cfg, array), name=f"shard-{shard}")
         p.start()

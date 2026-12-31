@@ -263,12 +263,17 @@ SLOT_DESCRIPTIONS = {
 # invite diagnostic language, which stories must not contain).
 OMITTED_MEMBER_FIELDS = {"id", "picture", "hasASD"}
 
-STORY_PROMPT = """\
+# The prompt is assembled from sections so the multi-story prompt (several situations for one
+# learner in one call) shares the exact same rules. The single-story prompt renders exactly as
+# before the split.
+_ROLE = """\
 You are an expert clinical psychologist specializing in writing Social Stories for autistic \
 individuals, strictly adhering to Carol Gray's 10.4 criteria.
 Your goal is to share accurate, meaningful social information in a patient, safe, and supportive \
 quality rather than demanding, commanding, or forcing behavioral compliance.
+"""
 
+_SINGLE_TOP = """\
 Write a Social Story for the learner below, about the following situation.
 
 ### SITUATION
@@ -284,6 +289,9 @@ Write a Social Story for the learner below, about the following situation.
 - **Placeholders:** The situation contains placeholders in braces. Replace every one with a \
 concrete detail that fits this learner; never leave braces in the story:
 {slots}
+"""
+
+_PERSONALIZATION_SHARED = """\
 - **Culture:** Choose foods, greetings, celebrations, transport and other everyday details that \
 fit the learner's nationality ({nationality}), languages and family, without stereotypes.
 - **Country:** Nationality is the learner's cultural background, NOT where they live. Never name \
@@ -303,14 +311,18 @@ activities ONLY if it is genuinely part of this situation. Most stories will not
 Never add one just to make the story feel personal.
 - **People:** Use names from familyMembers and caregivers when the situation involves those \
 people. Do not invent extra named relatives.
+"""
 
+_READABILITY = """\
 ### CRITICAL LINGUISTIC AND READABILITY TARGETS (CALIBRATED FOR AGE {age})
 - **Max Sentence Length:** Under no circumstance should any sentence exceed {max_words} words.
 - **Passive Voice Constraint:** Allowed passive voice structures = {max_passives}. Rephrase \
 passives to active voice.
 - **Negation Density:** Keep logical negations under {max_negation}. Frame instructions positively.
 - **Referential Clarity & Pronoun Density:** {pronoun_guidance}. Prevent tracking ambiguity.
+"""
 
+_CRITERIA = """\
 ### THE CAROL GRAY 10.4 FRAMEWORK CRITERIA
 1. **One Philosophy, Definition, and Goal (Criterion 1):** Grounded entirely in *Social \
 Humility*. Acknowledge that your mind is fallible and cast assumptions aside. The goal is ensuring \
@@ -336,29 +348,42 @@ positive reinforcement.
 Coaching sentences. You are limited to a MAXIMUM of one single sentence that Coaches the Audience \
 per story. The story title counts as a Descriptive sentence.
 9. **Revise (Criterion 9):** Check and correct the text until it satisfies all criteria.
+"""
 
-### SENTENCE TYPE DEFINITIONS
+_SENTENCE_TYPES_HEAD = """\
 You are strictly limited to using ONLY these two sentence categories:
 - **Descriptive Sentences:** Objectively describe factual aspects of the context (both external \
 factors like settings and internal factors like feelings/perceptions). Free of bias, judgment, or \
 devaluation. (e.g., "Children learn math at school. Reviewing old problems helps my brain stay \
 strong.")
+"""
+
+_COACHING_SINGLE = """\
 - **Coaching Sentences:** Gently guide via descriptions of effective responses, e.g. \
 "{coaching_example}" Any sentence saying what {coaching_subject} can or could do counts as \
 coaching. Only ONE is allowed in the whole story: describe other helpful actions as facts \
 instead (e.g. "Many children ask for a break.").
+"""
 
-### STORY STRUCTURE
+_STRUCTURE_HEAD = """\
 - Between {min_pages} and {max_pages} pages.
 - Each page has between {min_sentences} and {max_sentences} sentences. This limit is calibrated \
 to the learner's ability, so spread the story across more pages rather than adding sentences to a \
 page.
+"""
+
+_PAGE1_SINGLE = """\
 - Page 1: Introduction (sets the scene, states the situation factually). Opening: {opening}
+"""
+
+_STRUCTURE_TAIL = """\
 - Middle pages: Body (walks through the sequence of events step by step, in chronological order).
 - Last page: Conclusion. Restate the main point of THIS situation: what happens and why the \
 helpful response works. No new information, and no generic reassurance or stock lines such as \
 "I am safe here", "everyone stays safe", "this feels calm", "it feels good" or "this is okay".
+"""
 
+_TONE_AVOID = """\
 ### TONE
 - NEVER use "you", "your", "must", "should", "have to", "always", or "never".
 - NEVER use "will try to" to soften instructions; use definitive but gentle statements.
@@ -379,10 +404,14 @@ think this is fun").
 "stimulation", "proprioceptive", "vestibular", "trigger"). Use everyday words a child would use \
 (e.g. "a squishy ball" rather than "a sensory ball", "loud sounds hurt my ears" rather than \
 "auditory overload").
+"""
 
-### EXAMPLES OF VALID 10.4 SOCIAL STORIES
+_EXAMPLES_NOTE_SINGLE = """\
 (Content and tone only. They are written in first person; your story must use the perspective, \
 opening and limits given above.)
+"""
+
+_EXAMPLES_BODY = """\
 1. When I go to the movies:
     When I go to the movies, I wait in line to get my ticket. Sometimes we buy snacks.
     In the theater, we pick a seat and sit down.
@@ -395,13 +424,177 @@ opening and limits given above.)
     My teacher gives the same math work to everyone in the class. That is the teacher's job.
     My job is to finish my worksheet. When I complete my work, my teacher gives me new puzzles.
     Solving new math puzzles feels satisfying.
+"""
 
+_OUTPUT_SINGLE = """\
 ### OUTPUT
 - title: the story title.
 - pages: one string per page, holding only that page's sentences.
 - coaching_sentence: the single coaching sentence copied exactly from the pages, or null if there \
 is none.
 """
+
+STORY_PROMPT = (
+    _ROLE
+    + "\n"
+    + _SINGLE_TOP
+    + _PERSONALIZATION_SHARED
+    + "\n"
+    + _READABILITY
+    + "\n"
+    + _CRITERIA
+    + "\n### SENTENCE TYPE DEFINITIONS\n"
+    + _SENTENCE_TYPES_HEAD
+    + _COACHING_SINGLE
+    + "\n### STORY STRUCTURE\n"
+    + _STRUCTURE_HEAD
+    + _PAGE1_SINGLE
+    + _STRUCTURE_TAIL
+    + "\n"
+    + _TONE_AVOID
+    + "\n### EXAMPLES OF VALID 10.4 SOCIAL STORIES\n"
+    + _EXAMPLES_NOTE_SINGLE
+    + _EXAMPLES_BODY
+    + "\n"
+    + _OUTPUT_SINGLE
+)
+
+
+# ----------------------------------------------------------------------------- multi-story prompt
+# Several situations for the same learner in one call (used by the bulk runner). The profile and
+# all rules are given once; each situation carries its own perspective, opening and placeholders,
+# and each story is checked separately.
+
+_MULTI_TOP = """\
+Write {count} separate Social Stories for the learner below, one for each numbered situation at \
+the end of this prompt. Each story stands on its own: apply every rule below to each story \
+separately, and do not copy titles or sentences from one story to another.
+
+### LEARNER PROFILE
+{profile}
+
+### PERSPECTIVE (MOST IMPORTANT)
+Each situation states its own perspective: first person or third person. Follow it exactly for \
+that story. Perspectives can differ between stories, but never mix them within one story.
+
+### PERSONALIZATION RULES
+- **Placeholders:** Each situation lists its placeholders in braces. Replace every one with a \
+concrete detail that fits this learner; never leave braces in a story.
+"""
+
+_COACHING_MULTI = """\
+- **Coaching Sentences:** Gently guide via descriptions of effective responses, e.g. "I can ask \
+to take a walk if I need a break." in a first-person story, or "{name} can ask to take a walk." in \
+a third-person story. Any sentence saying what the learner can or could do counts as coaching. \
+Only ONE is allowed in each story: describe other helpful actions as facts instead (e.g. "Many \
+children ask for a break.").
+"""
+
+_PAGE1_MULTI = """\
+- Page 1: Introduction (sets the scene, states the situation factually), using the opening given \
+for that situation.
+"""
+
+_EXAMPLES_NOTE_MULTI = """\
+(Content and tone only. They are written in first person; each story must use the perspective, \
+opening and limits given for its situation.)
+"""
+
+_SITUATION_BLOCK = """\
+#### SITUATION {number}
+{scenario}
+- Perspective: {perspective}
+- Opening: {opening}
+- Placeholders to fill:
+{slots}
+"""
+
+_OUTPUT_MULTI = """\
+### OUTPUT
+Return exactly {count} stories in `stories`, in the same order as the situations. For each:
+- situation: the situation number.
+- title: the story title.
+- pages: one string per page, holding only that page's sentences.
+- coaching_sentence: the single coaching sentence copied exactly from that story's pages, or null \
+if there is none.
+"""
+
+MULTI_STORY_PROMPT = (
+    _ROLE
+    + "\n"
+    + _MULTI_TOP
+    + _PERSONALIZATION_SHARED
+    + "\n"
+    + _READABILITY
+    + "\n"
+    + _CRITERIA
+    + "\n### SENTENCE TYPE DEFINITIONS\n"
+    + _SENTENCE_TYPES_HEAD
+    + _COACHING_MULTI
+    + "\n### STORY STRUCTURE\n"
+    + _STRUCTURE_HEAD
+    + _PAGE1_MULTI
+    + _STRUCTURE_TAIL
+    + "\n"
+    + _TONE_AVOID
+    + "\n### EXAMPLES OF VALID 10.4 SOCIAL STORIES\n"
+    + _EXAMPLES_NOTE_MULTI
+    + _EXAMPLES_BODY
+    + "\n### SITUATIONS\n{situations}\n"
+    + _OUTPUT_MULTI
+)
+
+
+def slot_lines(scenario: Scenario) -> str:
+    slots = sorted(set(SLOT_RE.findall(scenario.scenario_prompt)))
+    return (
+        "\n".join(f"  - {s}: {SLOT_DESCRIPTIONS.get(s, 'fill from the profile')}" for s in slots)
+        or "  - (none in this situation)"
+    )
+
+
+def build_multi_prompt(
+    profile: LearnerProfile,
+    targets: Readability,
+    items: list[tuple[Scenario, Voice, list[str]]],
+) -> str:
+    """One prompt for several (scenario, voice, previous issues) items of the same learner.
+
+    Situations are numbered 1..len(items); previous issues (from a rejected attempt) are given
+    under the situation they belong to.
+    """
+    blocks = []
+    for number, (scenario, voice, issues) in enumerate(items, start=1):
+        block = _SITUATION_BLOCK.format(
+            number=number,
+            scenario=scenario.scenario_prompt,
+            perspective=perspective_rules(voice).replace("\n", "\n  "),
+            opening=voice.opening,
+            slots=slot_lines(scenario),
+        )
+        if issues:
+            block += (
+                "- Your previous story for this situation was REJECTED. Fix these problems:\n"
+                + "\n".join(f"  - {i}" for i in issues)
+                + "\n"
+            )
+        blocks.append(block)
+    return MULTI_STORY_PROMPT.format(
+        count=len(items),
+        profile=profile_for_prompt(profile),
+        name=first_name(profile),
+        situations="\n".join(blocks),
+        nationality=profile.nationality or "not given",
+        age=profile.age,
+        max_words=targets.max_words,
+        max_passives=targets.max_passives,
+        max_negation=targets.max_negation,
+        pronoun_guidance=targets.pronoun_guidance,
+        min_pages=targets.min_pages,
+        max_pages=targets.max_pages,
+        min_sentences=targets.min_sentences_per_page,
+        max_sentences=targets.max_sentences_per_page,
+    )
 
 
 def profile_for_prompt(profile: LearnerProfile) -> str:
@@ -465,6 +658,14 @@ class StoryResponse(BaseModel):
         default=None,
         description="The single coaching sentence, copied exactly from the pages, or null",
     )
+
+
+class NumberedStoryResponse(StoryResponse):
+    situation: int = Field(description="The number of the situation this story is for")
+
+
+class MultiStoryResponse(BaseModel):
+    stories: list[NumberedStoryResponse]
 
 
 ABBREVIATION_RE = re.compile(r"\b(Mr|Mrs|Ms|Dr|St)\.")
@@ -723,6 +924,8 @@ class Story(BaseModel):
     scenario_review_flags: list[str]
     model: str
     attempts: int
+    # Stories generated together in the call that produced this one (1 = single-story prompt).
+    stories_per_call: int = 1
 
 
 @dataclass(frozen=True)
@@ -762,8 +965,10 @@ def make_story(
     voice: Voice,
     model: str,
     attempt: int,
+    stories_per_call: int = 1,
 ) -> Story:
     return Story(
+        stories_per_call=stories_per_call,
         id=job.story_id,
         learner_id=job.learner_id,
         learner_name=job.profile.name,
