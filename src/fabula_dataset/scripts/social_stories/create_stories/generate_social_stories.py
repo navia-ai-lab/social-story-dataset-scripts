@@ -6,12 +6,19 @@ Whether a pair actually suits the learner is left to a later judge pass.
 The prompt is adapted from the therapy platform's socialStory.ts (Carol Gray 10.4 criteria,
 readability targets calibrated to age and functional word range), extended with the full learner
 profile. The story writer fills the scenario's placeholders ({partner_name}, {snack}, ...) from the
-profile. Every response is checked and failures are retried with the problems fed back:
+profile.
+
+Each story's perspective (first or third person, --third-person-share) and opening style are
+picked in code, reproducibly per story id. Every response is checked and failures are retried
+with the problems fed back:
   readability:   page count, sentences per page, words per sentence
-  banned words:  second person, authoritarian words, "I will try to", diagnostic labels
-  placeholders:  no {...} or [...] left, and the child's first name is used
-  coaching:      at most one coaching sentence (declared by the model, plus "I can ..." style
-                 sentences detected in code) and descriptive >= 4 x coaching
+  banned words:  second person, authoritarian words, "will try to", diagnostic labels, stock
+                 reassurance ("is safe", "feels calm", ...), naming the country they live in
+  placeholders:  no {...} or [...] left
+  perspective:   third person: no "I/me/my/we" outside quotes and the name is used;
+                 first person: no "My name is ..." opener and no referring to the learner by name
+  coaching:      at most one coaching sentence (declared by the model, plus "I can ..." /
+                 "<name> can ..." sentences detected in code) and descriptive >= 4 x coaching
 
 Stories are appended as they finish; re-running skips pairs that already have a story, so an
 interrupted or partly failed run can simply be re-run. Learners are identified by their
@@ -98,6 +105,76 @@ def first_name(profile: LearnerProfile) -> str:
     return profile.name.split()[0]
 
 
+# ----------------------------------------------------------------------------- voice
+
+DEFAULT_THIRD_PERSON_SHARE = 0.35
+
+# How page 1 begins. Picked in code so openings vary (otherwise almost every story began
+# "My name is ...").
+OPENINGS = [
+    "Begin with the place where the story happens.",
+    "Begin with the time of day or the part of the routine.",
+    "Begin with what is happening just before the main moment.",
+    "Begin with a person who is part of the situation.",
+    "Begin with a general fact about this kind of situation (what usually happens there).",
+    "Begin with the reason for being in this place.",
+]
+THIRD_PERSON_OPENING = "Begin by introducing {name} and where {subject} is."
+
+
+@dataclass(frozen=True)
+class Pronouns:
+    subject: str
+    object: str
+    possessive: str
+
+
+PRONOUNS = {
+    "male": Pronouns("he", "him", "his"),
+    "female": Pronouns("she", "her", "her"),
+}
+THEY = Pronouns("they", "them", "their")
+
+
+@dataclass(frozen=True)
+class Voice:
+    """Perspective and opening for one story, decided in code before calling the model."""
+
+    perspective: str  # "first" or "third"
+    opening: str
+    name: str
+    pronouns: Pronouns
+
+
+def choose_voice(story_id: str, profile: LearnerProfile, third_person_share: float) -> Voice:
+    rng = random.Random(story_id)  # deterministic per story, so resumed runs agree
+    third = rng.random() < third_person_share
+    name = first_name(profile)
+    pronouns = PRONOUNS.get(profile.gender.value, THEY)
+    openings = OPENINGS + (
+        [THIRD_PERSON_OPENING.format(name=name, subject=pronouns.subject)] if third else []
+    )
+    return Voice("third" if third else "first", rng.choice(openings), name, pronouns)
+
+
+def perspective_rules(voice: Voice) -> str:
+    p = voice.pronouns
+    if voice.perspective == "third":
+        return (
+            f'Write the WHOLE story in third person about {voice.name}, using the name '
+            f'"{voice.name}" and the pronouns "{p.subject}", "{p.object}", "{p.possessive}".\n'
+            f'- Never use "I", "me", "my", "we", "us" or "our" outside quoted speech.\n'
+            f'- Use the name {voice.name} at least once. Never call them "the child".'
+        )
+    return (
+        'Write the WHOLE story in first person ("I", "me", "my") from the learner\'s point of '
+        "view.\n"
+        f"- Do not refer to the learner as {voice.name}, \"he\", \"she\" or \"they\". The name is "
+        "not needed at all.\n"
+        '- Do not start the story with "My name is ..." or "I am <name>".'
+    )
+
+
 # ----------------------------------------------------------------------------- readability
 
 
@@ -114,7 +191,7 @@ class Readability:
 
 
 def readability_targets(age: int | None, functional_word_range: str | None) -> Readability:
-    """Same tiers as getReadabilityTargets in socialStory.ts."""
+    """Same tiers as getReadabilityTargets in socialStory.ts, except the lowest word limit."""
     a = min(18, max(3, age if age is not None else 10))  # no learner -> middle tier
     if a <= 5:
         words, passives, negation, pronouns = (
@@ -145,8 +222,9 @@ def readability_targets(age: int | None, functional_word_range: str | None) -> R
             "Standard clear prose",
         )
 
+    # 6, not the platform's 4: at 4 words the stories became stilted and abstract.
     if functional_word_range in ("0", "1-25"):
-        ability_words, min_s, max_s = 4, 1, 2
+        ability_words, min_s, max_s = 6, 1, 2
     elif functional_word_range == "26-100":
         ability_words, min_s, max_s = 6, 1, 3
     elif functional_word_range == "101-200":
@@ -198,14 +276,18 @@ Write a Social Story for the learner below, about the following situation.
 ### LEARNER PROFILE
 {profile}
 
+### PERSPECTIVE (MOST IMPORTANT)
+{perspective_rules}
+
 ### PERSONALIZATION RULES
-- **Name:** The story is about {first_name}. Use the name {first_name} at least once (for example \
-"My name is {first_name}." on the first page). Never call them "the child".
 - **Placeholders:** The situation contains placeholders in braces. Replace every one with a \
 concrete detail that fits this learner; never leave braces in the story:
 {slots}
 - **Culture:** Choose foods, greetings, celebrations, transport and other everyday details that \
 fit the learner's nationality ({nationality}), languages and family, without stereotypes.
+- **Country:** Nationality is the learner's cultural background, NOT where they live. Never name \
+the country (or any country) the learner lives in or goes to school in (e.g. NOT "I go to school \
+in Kenya" or "We live in Qatar").
 - **Communication:** The situation may list several ways to communicate. Show only the ways this \
 learner actually uses (communicationModality, verbalAbility). Do not show a non-verbal or \
 minimally verbal learner speaking in full sentences.
@@ -215,8 +297,9 @@ environment. For example: if the trigger is olfactory (e.g., cooking odors) but 
 "Reading a book at the school library," DO NOT mention smells. Never manufacture artificial \
 distress or introduce irrelevant triggers where they do not naturally occur. The same applies to \
 sensory preferences and sensoryNotes: use them only where they help in this situation.
-- **Interests and strengths:** Where it fits naturally, connect the story to the learner's \
-interests, reinforcers or preferred activities (Criterion 4 and 7). Do not force them in.
+- **Interests and strengths:** Mention one of the learner's interests, reinforcers or preferred \
+activities ONLY if it is genuinely part of this situation. Most stories will not mention any. \
+Never add one just to make the story feel personal.
 - **People:** Use names from familyMembers and caregivers when the situation involves those \
 people. Do not invent extra named relatives.
 
@@ -259,24 +342,27 @@ You are strictly limited to using ONLY these two sentence categories:
 factors like settings and internal factors like feelings/perceptions). Free of bias, judgment, or \
 devaluation. (e.g., "Children learn math at school. Reviewing old problems helps my brain stay \
 strong.")
-- **Coaching Sentences:** Gently guide via descriptions of effective responses, e.g. "I can ask \
-to take a walk if I need a break." Any sentence saying what {first_name} can or could do counts \
-as coaching. Only ONE is allowed in the whole story: describe other helpful actions as facts \
-instead (e.g. "Many children ask for a break." rather than "I can ask for a break.").
+- **Coaching Sentences:** Gently guide via descriptions of effective responses, e.g. \
+"{coaching_example}" Any sentence saying what {coaching_subject} can or could do counts as \
+coaching. Only ONE is allowed in the whole story: describe other helpful actions as facts \
+instead (e.g. "Many children ask for a break.").
 
 ### STORY STRUCTURE
 - Between {min_pages} and {max_pages} pages.
 - Each page has between {min_sentences} and {max_sentences} sentences. This limit is calibrated \
 to the learner's ability, so spread the story across more pages rather than adding sentences to a \
 page.
-- Page 1: Introduction (sets the scene, states the situation factually).
+- Page 1: Introduction (sets the scene, states the situation factually). Opening: {opening}
 - Middle pages: Body (walks through the sequence of events step by step, in chronological order).
-- Last page: Conclusion (affirms the experience, reinforces calm closure, no new information).
+- Last page: Conclusion. Restate the main point of THIS situation: what happens and why the \
+helpful response works. No new information, and no generic reassurance or stock lines such as \
+"I am safe here", "everyone stays safe", "this feels calm", "it feels good" or "this is okay".
 
-### PERSPECTIVE AND TONE
-- Write entirely in first person ("I", "me", "my").
+### TONE
 - NEVER use "you", "your", "must", "should", "have to", "always", or "never".
-- NEVER use "I will try to" to soften instructions; use definitive but gentle statements.
+- NEVER use "will try to" to soften instructions; use definitive but gentle statements.
+- Vary the wording: avoid "is safe", "stays safe", "feels calm", "stays calm", "feels good" and \
+"is okay". Describe concretely what happens instead.
 
 ### WHAT TO AVOID
 - **NO LITERAL INACCURACY:** Words must mean exactly what they say. Absolutely NO idioms, \
@@ -287,13 +373,15 @@ think this is fun").
 - DO NOT list rules, commands, or demands disguised as sentences.
 - DO NOT reference autism, diagnoses, or clinical labels in the story text.
 
-### EXAMPLES OF VALID 10.4 SOCIAL STORIES (format only; your story must follow the limits above)
+### EXAMPLES OF VALID 10.4 SOCIAL STORIES
+(Content and tone only. They are written in first person; your story must use the perspective, \
+opening and limits given above.)
 1. When I go to the movies:
     When I go to the movies, I wait in line to get my ticket. Sometimes we buy snacks.
     In the theater, we pick a seat and sit down.
     The theater might be dark. The theater might be loud. I can ask to take a walk.
     When I am in the theater, I look at the big screen. I keep my voice quiet.
-    I am sitting safely with my family, and this is okay.
+    Quiet voices let everyone hear the movie.
 2. Math at school:
     Children learn math at school. Sometimes math worksheets have problems I already know how to do.
     Reviewing old problems helps my brain stay strong.
@@ -320,17 +408,32 @@ def profile_for_prompt(profile: LearnerProfile) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 
-def build_prompt(profile: LearnerProfile, scenario: Scenario, targets: Readability) -> str:
+def build_prompt(
+    profile: LearnerProfile, scenario: Scenario, targets: Readability, voice: Voice
+) -> str:
     slots = sorted(set(SLOT_RE.findall(scenario.scenario_prompt)))
     slot_lines = (
         "\n".join(f"  - {s}: {SLOT_DESCRIPTIONS.get(s, 'fill from the profile')}" for s in slots)
         or "  - (none in this situation)"
     )
+    if voice.perspective == "third":
+        coaching_example = (
+            f"{voice.name} can ask to take a walk if {voice.pronouns.subject} needs a break."
+            if voice.pronouns is not THEY
+            else f"{voice.name} can ask to take a walk if they need a break."
+        )
+        coaching_subject = voice.name
+    else:
+        coaching_example = "I can ask to take a walk if I need a break."
+        coaching_subject = '"I" (or "we")'
     # str.format does not re-parse inserted values, so braces inside them are safe.
     return STORY_PROMPT.format(
         scenario=scenario.scenario_prompt,
         profile=profile_for_prompt(profile),
-        first_name=first_name(profile),
+        perspective_rules=perspective_rules(voice),
+        opening=voice.opening,
+        coaching_example=coaching_example,
+        coaching_subject=coaching_subject,
         slots=slot_lines,
         nationality=profile.nationality or "not given",
         age=profile.age,
@@ -377,6 +480,42 @@ LEFTOVER_PLACEHOLDER_RE = re.compile(r"\{[^{}]*\}|\[[^\[\]]*\]|[{}]")
 # Perception verbs: "I can see the screen" describes, it does not coach.
 PERCEPTION = r"see|hear|feel|smell|taste|notice|watch|look"
 
+# Stock reassurance that appeared in a large share of the first SET-A stories.
+STOCK_PHRASES_RE = re.compile(
+    r"\b(?:i am safe here|(?:is|am|are|stays?|feels?) safe|(?:feels?|stays?) calm"
+    r"|feels? good|(?:is|am|are) okay)\b",
+    re.I,
+)
+# Nationality says nothing about where the learner lives, so stories must not place them in a
+# country ("I attend school in Kenya"). Covers the nationalities in the learner generation.
+COUNTRIES = [
+    "India",
+    "Bangladesh",
+    "Nepal",
+    "Qatar",
+    "Egypt",
+    "the Philippines",
+    "Philippines",
+    "Pakistan",
+    "Sri Lanka",
+    "Sudan",
+    "Syria",
+    "Jordan",
+    "Lebanon",
+    "America",
+    "the United States",
+    "the USA",
+    "the US",
+    "Kenya",
+    "Iran",
+]
+IN_COUNTRY_RE = re.compile(
+    r"\bin (?:" + "|".join(re.escape(c) for c in COUNTRIES) + r")\b"
+)
+QUOTED_RE = re.compile(r"\"[^\"]*\"|“[^”]*”")
+FIRST_PERSON_RE = re.compile(r"\bI\b|\b(?:me|my|mine|myself|we|us|our|ours|ourselves)\b", re.I)
+NAME_OPENER_RE = re.compile(r"^\s*(?:my name is|i am|i'm)\s+\w+", re.I)
+
 
 def split_sentences(text: str) -> list[str]:
     protected = ABBREVIATION_RE.sub(r"\1<dot>", text.strip())
@@ -395,14 +534,58 @@ def normalise(sentence: str) -> str:
     return " ".join(WORD_RE.findall(sentence.casefold()))
 
 
-def coaching_re(name: str) -> re.Pattern[str]:
-    """Sentences saying what the learner (or "we") can/could do, i.e. likely coaching."""
+def coaching_re(voice: Voice) -> re.Pattern[str]:
+    """Sentences saying what the learner can/could do, i.e. likely coaching.
+
+    First person: "I"/"we". Third person: the name, plus he/she when that is the learner's
+    pronoun ("they can" usually refers to other people, so it is not counted).
+    """
+    if voice.perspective == "third":
+        subjects = [re.escape(voice.name)]
+        if voice.pronouns is not THEY:
+            subjects.append(voice.pronouns.subject)
+    else:
+        subjects = ["I", "we"]
     return re.compile(
-        rf"\b(?:I|we|{re.escape(name)})\s+(?:can|could)\s+(?!(?:{PERCEPTION})\b)\w+", re.I
+        rf"\b(?:{'|'.join(subjects)})\s+(?:can|could)\s+(?!(?:{PERCEPTION})\b)\w+", re.I
     )
 
 
-def problems(response: StoryResponse, profile: LearnerProfile, targets: Readability) -> list[str]:
+def perspective_problems(title: str, sentences: list[str], voice: Voice) -> list[str]:
+    """Perspective violations; the title is checked too, quoted speech is not."""
+    found: list[str] = []
+    opening = sentences[0] if sentences else ""
+    sentences = [title, *sentences]
+    unquoted = [QUOTED_RE.sub(" ", s) for s in sentences]
+    name_re = re.compile(rf"\b{re.escape(voice.name)}\b")
+    if voice.perspective == "third":
+        slips = [s for s, u in zip(sentences, unquoted) if FIRST_PERSON_RE.search(u)]
+        if slips:
+            found.append(
+                f"This story must be in third person about {voice.name}, but these sentences use "
+                'first person ("I", "me", "my", "we", "our"): '
+                + " | ".join(f'"{s}"' for s in slips[:5])
+            )
+        if not any(name_re.search(u) for u in unquoted):
+            found.append(f'The learner\'s name "{voice.name}" is never used.')
+    else:
+        if NAME_OPENER_RE.match(opening):
+            found.append(
+                f'Do not start with "{opening}". Use the requested opening; the name is not '
+                "needed in a first-person story."
+            )
+        slips = [s for s, u in zip(sentences, unquoted) if name_re.search(u)]
+        if slips:
+            found.append(
+                f"This story must be entirely in first person, but these sentences refer to the "
+                f"learner as {voice.name}: "
+                + " | ".join(f'"{s}"' for s in slips[:5])
+                + '. Use "I"/"me"/"my" instead.'
+            )
+    return found
+
+
+def problems(response: StoryResponse, targets: Readability, voice: Voice) -> list[str]:
     """Rule violations in a story. An empty list means it is accepted."""
     found: list[str] = []
     title = response.title.strip()
@@ -433,23 +616,37 @@ def problems(response: StoryResponse, profile: LearnerProfile, targets: Readabil
             + " | ".join(f'"{s}" ({word_count(s)})' for s in too_long[:5])
         )
 
-    # Banned words
+    # Banned words. Second person is only banned in narration: "Let me show you," said by a
+    # teacher in quoted speech is fine.
     text = "\n".join([title, *pages])
+    narration = QUOTED_RE.sub(" ", text)
     for pattern, reason in BANNED_PATTERNS:
-        hits = sorted({m.group(0).lower() for m in pattern.finditer(text)})
+        source = narration if reason == "second person" else text
+        hits = sorted({m.group(0).lower() for m in pattern.finditer(source)})
         if hits:
             found.append(f"Remove {reason} ({', '.join(hits)}).")
 
-    # Placeholders and name
+    stock = sorted({m.group(0).lower() for m in STOCK_PHRASES_RE.finditer(text)})
+    if stock:
+        found.append(
+            f"Remove stock reassurance phrases ({', '.join(stock)}); describe concretely what "
+            "happens instead."
+        )
+    countries = sorted({m.group(0) for m in IN_COUNTRY_RE.finditer(text)})
+    if countries:
+        found.append(
+            f"Do not say which country the learner lives or goes to school in ({', '.join(countries)}); "
+            "nationality is only their cultural background."
+        )
+
+    # Placeholders and perspective
     if leftovers := sorted(set(LEFTOVER_PLACEHOLDER_RE.findall(text))):
         found.append(
             "Placeholders or brackets are left in the story: "
             + ", ".join(leftovers)
             + ". Replace them with concrete details from the profile."
         )
-    name = first_name(profile)
-    if not re.search(rf"\b{re.escape(name)}\b", text, re.I):
-        found.append(f'The learner\'s name "{name}" is never used.')
+    found.extend(perspective_problems(title, sentences, voice))
 
     # Coaching sentences
     normalised = {normalise(s): s for s in sentences}
@@ -463,16 +660,16 @@ def problems(response: StoryResponse, profile: LearnerProfile, targets: Readabil
             found.append(
                 "coaching_sentence must be copied exactly from one of the pages (or be null)."
             )
-    pattern = coaching_re(name)
+    pattern = coaching_re(voice)
     for s in sentences:
         if pattern.search(s):
             coaching.setdefault(normalise(s), s)
     if len(coaching) > 1:
+        can = f"{voice.name} can" if voice.perspective == "third" else "I can"
         found.append(
             f"The story has {len(coaching)} coaching sentences; at most 1 is allowed: "
             + " | ".join(f'"{s}"' for s in coaching.values())
-            + '. Keep one and rewrite the others as descriptive facts (no "I can ..." / '
-            '"we can ...").'
+            + f'. Keep one and rewrite the others as descriptive facts (no "{can} ...").'
         )
     descriptive = len(sentences) + 1 - len(coaching)  # the title counts as descriptive
     if descriptive < 4 * len(coaching):
@@ -499,6 +696,8 @@ class Story(BaseModel):
     title: str
     pages: list[str]
     coaching_sentence: str | None
+    perspective: str
+    opening: str
     readability: dict
     scenario_review_flags: list[str]
     model: str
@@ -509,6 +708,7 @@ class Story(BaseModel):
 class Job:
     profile: LearnerRecord
     scenario: Scenario
+    third_person_share: float
 
     @property
     def learner_id(self) -> int:
@@ -518,6 +718,10 @@ class Job:
     def story_id(self) -> str:
         return f"STORY-L{self.learner_id}-{self.scenario.id}"
 
+    @property
+    def voice(self) -> Voice:
+        return choose_voice(self.story_id, self.profile, self.third_person_share)
+
 
 STORY_ID_RE = re.compile(r"^STORY-L(?P<learner>\d+)-(?P<scenario>.+)$")
 
@@ -525,7 +729,8 @@ STORY_ID_RE = re.compile(r"^STORY-L(?P<learner>\d+)-(?P<scenario>.+)$")
 def generate(job: Job, model: LLMModel) -> Story | None:
     word_range = job.profile.functionalWordRange
     targets = readability_targets(job.profile.age, word_range.value if word_range else None)
-    prompt = build_prompt(job.profile, job.scenario, targets)
+    voice = job.voice
+    prompt = build_prompt(job.profile, job.scenario, targets, voice)
     feedback = ""
     api_failures = 0
     for attempt in range(1, ATTEMPTS + 1):
@@ -549,7 +754,7 @@ def generate(job: Job, model: LLMModel) -> Story | None:
             continue
         if not isinstance(response, StoryResponse):
             continue
-        issues = problems(response, job.profile, targets)
+        issues = problems(response, targets, voice)
         if not issues:
             return Story(
                 id=job.story_id,
@@ -562,6 +767,8 @@ def generate(job: Job, model: LLMModel) -> Story | None:
                 title=response.title.strip(),
                 pages=[p.strip() for p in response.pages if p.strip()],
                 coaching_sentence=(response.coaching_sentence or "").strip() or None,
+                perspective=voice.perspective,
+                opening=voice.opening,
                 readability=asdict(targets),
                 scenario_review_flags=job.scenario.review_flags,
                 model=model,
@@ -688,9 +895,18 @@ def main():
         type=int,
         help="only generate this many pairs (a random sample, for pilots)",
     )
+    parser.add_argument(
+        "--third-person-share",
+        type=float,
+        default=DEFAULT_THIRD_PERSON_SHARE,
+        help="probability that a story is written in third person instead of first person "
+        f"(chosen per story, reproducibly; default: {DEFAULT_THIRD_PERSON_SHARE})",
+    )
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("--workers must be at least 1")
+    if not 0 <= args.third_person_share <= 1:
+        parser.error("--third-person-share must be between 0 and 1")
 
     learners = load_learners(args.learners)
     scenarios = load_jsonl(args.scenarios, Scenario)
@@ -714,7 +930,7 @@ def main():
     def pending_jobs() -> Iterator[Job]:
         # Learner-major order: each learner's m stories are generated together.
         for profile, scenario in product(learners, scenarios):
-            job = Job(profile, scenario)
+            job = Job(profile, scenario, args.third_person_share)
             if job.story_id not in done:
                 yield job
 

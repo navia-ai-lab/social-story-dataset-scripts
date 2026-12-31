@@ -1,0 +1,2041 @@
+# Story targets added from the human-written reference social stories.
+#
+# This file ONLY holds additions to skill_taxonomy.yaml (version 0.1-draft); it does not repeat that file and
+# skill_taxonomy.yaml itself is unchanged. To use both, merge them when loading:
+#   story_targets      append these 60 targets to the 90 existing ones (ids continue the existing numbering)
+#   situation_domains  same ids as the existing domains, listing only the NEW targets; add them to the existing lists.
+#                      SD-BEH (Behaviour and self-control) is a new domain. Existing domain notes are repeated so this file also
+#                      loads on its own with load_taxonomy().
+#   seed_vocab         settings, partners and triggers seen in at least 2 reference scenarios and missing from the existing
+#                      lists; add them to the existing lists
+#   assessment_skills  empty: no assessment skills were added. Targets point at existing skill ids as "supporting" only.
+#
+# Every target here was derived from the stories (source: reference_stories), not from the baseline assessment, and is a
+# draft that needs therapist review. Keys that the existing file does not have (ignored by the Taxonomy model):
+#   evidence               per target: how many reference stories and scenarios back it, from how many publishers, the nearest
+#                          existing targets, the NEW-xx candidate ids used in reference_social_stories_analysis.xlsx, and the story ids
+#   seed_vocab_evidence    every new setting, partner and trigger label with the number of reference scenarios using it,
+#                          including the ones used once that were left out of seed_vocab
+#   held_candidates        topics found in the reference stories that were deliberately NOT made into targets or scenarios
+#   existing_targets_with_reference_stories   existing targets that also have reference stories and scenarios (for coverage)
+# Scenarios taken from the stories are in reference_social_stories_scenarios.jsonl (field story_target_id).
+meta:
+  version: 0.2-draft
+  source: Human-written reference social stories (datasets/reference_social_stories/stories.jsonl)
+  extends: skill_taxonomy.yaml (0.1-draft)
+  story_fit_values:
+    core: A story can directly target this skill.
+    supporting: Related to a story target but not its main point.
+    none: Not story material (language form, speech-motor, pre-academic, drill).
+  judge_criteria_from_assessment:
+  - 'Perspective-taking (TM-03) and understanding emotions (TM-01): every story should include perspective sentences,
+    not only stories targeting them.'
+  - Eye contact must never be presented as required.
+story_targets:
+- id: ST-SOC-09
+  name: Showing someone I am listening
+  group: Social basics
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - SC-26
+  min_age: 3
+  max_age: 17
+  notes: 'The reference stories teach eye contact. Do NOT require eye contact: offer options (turning towards the
+    speaker, nodding, looking near their face, a short answer, AAC) and say that looking away is fine. Staring can
+    make others uncomfortable; describe comfortable looking instead.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 3
+    publishers: 2
+    nearest_existing_targets:
+    - ST-SOC-02
+    analysis_candidate_ids:
+    - NEW-46
+    story_ids:
+    - watson_institute-092
+    - happylearners-015-a
+    - happylearners-015-b
+    - happylearners-015-c
+    - happylearners-015-d
+- id: ST-SOC-10
+  name: Other people's things
+  group: Social basics
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - SC-20
+  min_age: 3
+  max_age: 13
+  notes: What belongs to me, what belongs to others, and asking before touching or borrowing.
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-SOC-04
+    analysis_candidate_ids:
+    - NEW-45
+    story_ids:
+    - watson_institute-167
+    - watson_institute-170
+- id: ST-UND-06
+  name: Telling the truth and owning up
+  group: Understanding self and others
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - TM-04
+  min_age: 6
+  max_age: 17
+  notes: 'About the child''s own honesty (ST-UND-05 covers other people being untruthful). Keep it non-shaming:
+    owning up is brave and adults can help fix things. Kind ''white lies'' are a nuance for ages 10+.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 9
+    reference_scenarios: 7
+    publishers: 1
+    nearest_existing_targets:
+    - ST-UND-05
+    - ST-EMO-04
+    analysis_candidate_ids:
+    - NEW-47
+    - NEW-10
+    story_ids:
+    - happylearners-025-a
+    - happylearners-025-b
+    - happylearners-025-c
+    - happylearners-041-a
+    - happylearners-041-b
+    - happylearners-087-a
+    - happylearners-087-b
+    - happylearners-087-c
+    - happylearners-087-d
+- id: ST-UND-07
+  name: Keeping some thoughts to myself
+  group: Understanding self and others
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - TM-03
+  min_age: 6
+  max_age: 17
+  notes: Correcting other people, pointing out mistakes and saying true things that can hurt. Honesty stays a strength;
+    the story is about choosing when and how.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 5
+    publishers: 2
+    nearest_existing_targets:
+    - ST-UND-03
+    analysis_candidate_ids:
+    - NEW-35
+    story_ids:
+    - watson_institute-073
+    - happylearners-013-a
+    - happylearners-013-b
+    - happylearners-013-c
+    - happylearners-024-a
+- id: ST-UND-08
+  name: People are different from each other
+  group: Understanding self and others
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - TM-03
+  min_age: 6
+  max_age: 17
+  notes: Differences in looks, abilities and pace of learning. Stories about racism or prejudice need therapist
+    review.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 4
+    reference_scenarios: 4
+    publishers: 2
+    nearest_existing_targets:
+    - ST-UND-03
+    analysis_candidate_ids:
+    - NEW-49
+    story_ids:
+    - watson_institute-023
+    - watson_institute-120
+    - happylearners-007-a
+    - happylearners-007-b
+- id: ST-UND-09
+  name: People believe different things
+  group: Understanding self and others
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - TM-03
+  min_age: 6
+  max_age: 17
+  notes: 'Different beliefs, opinions and family traditions. Never name a religion, political party or festival
+    figure: religious/cultural content ONLY via familyObservances, otherwise keep neutral.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 6
+    reference_scenarios: 6
+    publishers: 1
+    nearest_existing_targets:
+    - ST-UND-03
+    analysis_candidate_ids:
+    - NEW-54
+    story_ids:
+    - happylearners-001-a
+    - happylearners-001-b
+    - happylearners-004-a
+    - happylearners-004-b
+    - happylearners-006-a
+    - happylearners-006-b
+- id: ST-UND-10
+  name: Knowing when it is OK to laugh
+  group: Understanding self and others
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - SC-27
+    - SC-30
+  min_age: 6
+  max_age: 17
+  status: 'draft - needs therapist review (thin evidence: 1 reference story)'
+  evidence:
+    reference_stories: 1
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-UND-02
+    - ST-UND-04
+    analysis_candidate_ids:
+    - NEW-60
+    story_ids:
+    - watson_institute-077
+- id: ST-PLY-07
+  name: Sharing toys and things
+  group: Play and sharing
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - PL-07
+  min_age: 3
+  max_age: 13
+  notes: Do not label the child as selfish; describe what sharing looks like and that some special things do not
+    have to be shared.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 6
+    reference_scenarios: 5
+    publishers: 3
+    nearest_existing_targets:
+    - ST-PLY-03
+    - ST-PLY-04
+    analysis_candidate_ids:
+    - NEW-52
+    story_ids:
+    - abaresources-008
+    - at_udl-013
+    - at_udl-032
+    - happylearners-077-a
+    - happylearners-077-b
+    - happylearners-077-c
+- id: ST-PLY-08
+  name: Rough play and play fighting
+  group: Play and sharing
+  source: reference_stories
+  assessment_skills:
+    core: []
+    supporting:
+    - PL-07
+    - PL-09
+  min_age: 6
+  max_age: 13
+  notes: Telling play from real fighting, noticing when the other person has stopped enjoying it, and stopping.
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-PLY-03
+    analysis_candidate_ids:
+    - NEW-21
+    story_ids:
+    - happylearners-068-a
+    - happylearners-068-b
+- id: ST-TRN-05
+  name: Moving between rooms during the school day
+  group: Transitions and changes in routine
+  source: reference_stories
+  situation_domain: SD-TRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 3
+    publishers: 1
+    nearest_existing_targets:
+    - ST-TRN-02
+    analysis_candidate_ids:
+    - NEW-30
+    story_ids:
+    - watson_institute-064
+    - watson_institute-193
+    - watson_institute-194
+- id: ST-TRN-06
+  name: School holidays and breaks
+  group: Transitions and changes in routine
+  source: reference_stories
+  situation_domain: SD-TRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: Routine changes when school stops and starts again. Do not name seasons or holidays; use {celebration}
+    if one is needed.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 3
+    publishers: 2
+    nearest_existing_targets:
+    - ST-TRN-01
+    analysis_candidate_ids:
+    - NEW-33
+    story_ids:
+    - watson_institute-058
+    - abaresources-018
+    - abaresources-019
+- id: ST-EMO-06
+  name: Feeling sad
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: Ordinary sadness and low days. Low mood that lasts needs an adult and professional help, not a story.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 4
+    publishers: 1
+    nearest_existing_targets:
+    - ST-EMO-02
+    analysis_candidate_ids:
+    - NEW-01
+    story_ids:
+    - happylearners-034-a
+    - happylearners-034-b
+    - happylearners-034-c
+    - happylearners-038-a
+    - happylearners-038-b
+- id: ST-EMO-07
+  name: Feeling lonely
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-FRN-01
+    analysis_candidate_ids:
+    - NEW-02
+    story_ids:
+    - happylearners-037-a
+    - happylearners-037-b
+- id: ST-EMO-08
+  name: Feeling jealous
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 2
+    publishers: 1
+    nearest_existing_targets:
+    - ST-EMO-02
+    analysis_candidate_ids:
+    - NEW-03
+    story_ids:
+    - happylearners-036-a
+    - happylearners-036-b
+    - happylearners-036-c
+- id: ST-EMO-09
+  name: Feeling ashamed or embarrassed
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  notes: Separate 'I did something wrong' from 'I am bad'.
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-EMO-04
+    analysis_candidate_ids:
+    - NEW-04
+    story_ids:
+    - happylearners-039-a
+    - happylearners-039-b
+- id: ST-EMO-10
+  name: Feeling frustrated when something is hard
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting:
+    - MD-07
+    - MD-08
+  min_age: 3
+  max_age: 17
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 3
+    publishers: 2
+    nearest_existing_targets:
+    - ST-EMO-01
+    - ST-ASK-02
+    analysis_candidate_ids:
+    - NEW-05
+    story_ids:
+    - watson_institute-139
+    - abaresources-007
+    - abaresources-024
+- id: ST-EMO-11
+  name: When my thoughts make things seem worse than they are
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  notes: Catastrophizing, comparing myself with others, and hope. Persistent hopelessness needs an adult and professional
+    help.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 8
+    reference_scenarios: 6
+    publishers: 1
+    nearest_existing_targets:
+    - ST-EMO-04
+    - ST-EMO-05
+    analysis_candidate_ids:
+    - NEW-06
+    story_ids:
+    - happylearners-030-a
+    - happylearners-030-b
+    - happylearners-030-c
+    - happylearners-033-a
+    - happylearners-033-b
+    - happylearners-033-c
+    - happylearners-035-a
+    - happylearners-035-b
+- id: ST-EMO-12
+  name: Ways to calm my body and mind
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting:
+    - MD-08
+  min_age: 3
+  max_age: 17
+  notes: General calming and stop-and-think strategies, not tied to anger. Never make calming down quickly a requirement.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 13
+    reference_scenarios: 10
+    publishers: 3
+    nearest_existing_targets:
+    - ST-EMO-01
+    analysis_candidate_ids:
+    - NEW-07
+    story_ids:
+    - watson_institute-038
+    - watson_institute-039
+    - watson_institute-065
+    - watson_institute-080
+    - watson_institute-082
+    - watson_institute-086
+    - watson_institute-144
+    - watson_institute-146
+    - watson_institute-148
+    - watson_institute-152
+    - csefel_vanderbilt-007
+    - happylearners-042-a
+    - happylearners-042-b
+- id: ST-EMO-13
+  name: When someone dies
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: Grief and bereavement. Therapist review required. Beliefs about death ONLY via familyObservances; otherwise
+    keep neutral.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 4
+    reference_scenarios: 3
+    publishers: 1
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-08
+    story_ids:
+    - happylearners-029-a
+    - happylearners-029-b
+    - happylearners-029-c
+    - happylearners-029-d
+- id: ST-EMO-14
+  name: When things feel unfair
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  notes: Includes rules applying to me as well as to others.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 2
+    publishers: 2
+    nearest_existing_targets:
+    - ST-EMO-02
+    analysis_candidate_ids:
+    - NEW-11
+    story_ids:
+    - watson_institute-183
+    - happylearners-083-a
+    - happylearners-083-b
+- id: ST-EMO-15
+  name: When I am not first or do not get my choice
+  group: Feelings and coping
+  source: reference_stories
+  situation_domain: SD-EMO
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 2
+    publishers: 2
+    nearest_existing_targets:
+    - ST-EMO-02
+    - ST-PLY-05
+    analysis_candidate_ids:
+    - NEW-12
+    story_ids:
+    - watson_institute-021
+    - at_udl-023
+- id: ST-SEN-06
+  name: Stimming
+  group: Sensory situations
+  source: reference_stories
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  notes: Stimming is a valid way to regulate and must never be presented as wrong or something to stop. Stories
+    may explain it to the child or to peers, and offer alternatives only when a stim hurts or is unsafe.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 2
+    publishers: 1
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-13
+    story_ids:
+    - happylearners-074-a
+    - happylearners-074-b
+    - happylearners-074-c
+- id: ST-SEN-07
+  name: Feeling too hot or too cold
+  group: Sensory situations
+  source: reference_stories
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: Noticing body temperature and choosing what to wear or do. The scenario rules ban weather and seasons,
+    so describe the temperature of the place, not the climate.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 5
+    publishers: 1
+    nearest_existing_targets:
+    - ST-SEN-05
+    analysis_candidate_ids:
+    - NEW-14
+    story_ids:
+    - happylearners-075-a
+    - happylearners-075-b
+    - happylearners-075-c
+    - happylearners-075-d
+    - happylearners-075-e
+- id: ST-SEN-08
+  name: Fidgets and things that are safe to chew
+  group: Sensory situations
+  source: reference_stories
+  situation_domain: SD-SEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 2
+    publishers: 1
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-15
+    story_ids:
+    - watson_institute-003
+    - watson_institute-048
+- id: ST-DLY-06
+  name: Using the toilet
+  group: Daily living and self-care
+  source: reference_stories
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting:
+    - SH-01
+  min_age: 3
+  max_age: 13
+  notes: 'The toileting routine itself, at home, at school and in public toilets (ST-ASK-07 covers telling someone
+    I need to go). Intimate care: therapist review required; may need gender-specific variants.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 13
+    reference_scenarios: 11
+    publishers: 3
+    nearest_existing_targets:
+    - ST-ASK-07
+    analysis_candidate_ids:
+    - NEW-39
+    story_ids:
+    - watson_institute-007
+    - watson_institute-008
+    - watson_institute-009
+    - watson_institute-012
+    - watson_institute-013
+    - watson_institute-015
+    - at_udl-018
+    - at_udl-019
+    - at_udl-029
+    - happylearners-063-a
+    - happylearners-063-b
+    - happylearners-063-c
+    - happylearners-063-d
+- id: ST-DLY-07
+  name: Body manners
+  group: Daily living and self-care
+  source: reference_stories
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  notes: Passing wind, nose picking and similar. These are normal; the story is about where and how, without shaming.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 7
+    reference_scenarios: 6
+    publishers: 3
+    nearest_existing_targets:
+    - ST-TEN-02
+    analysis_candidate_ids:
+    - NEW-40
+    story_ids:
+    - watson_institute-070
+    - watson_institute-075
+    - at_udl-011
+    - happylearners-055-a
+    - happylearners-055-b
+    - happylearners-060-a
+    - happylearners-060-b
+- id: ST-DLY-08
+  name: Coughs, sneezes and germs
+  group: Daily living and self-care
+  source: reference_stories
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 4
+    reference_scenarios: 3
+    publishers: 2
+    nearest_existing_targets:
+    - ST-DLY-05
+    analysis_candidate_ids:
+    - NEW-38
+    story_ids:
+    - watson_institute-005
+    - watson_institute-006
+    - happylearners-053-a
+    - happylearners-053-b
+- id: ST-DLY-09
+  name: Eating healthily
+  group: Daily living and self-care
+  source: reference_stories
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  notes: 'Therapist review required: stories about eating too much or too little can harm children with restricted
+    diets or eating difficulties. Never moralise food or body size; foods only via {family_meal} and {snack}.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 3
+    publishers: 1
+    nearest_existing_targets:
+    - ST-SEN-04
+    analysis_candidate_ids:
+    - NEW-53
+    story_ids:
+    - happylearners-054-a
+    - happylearners-054-b
+    - happylearners-054-c
+- id: ST-DLY-10
+  name: Sitting at the table and clearing up after eating
+  group: Daily living and self-care
+  source: reference_stories
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 2
+    publishers: 2
+    nearest_existing_targets:
+    - ST-COM-02
+    analysis_candidate_ids:
+    - NEW-58
+    story_ids:
+    - watson_institute-197
+    - abaresources-020
+- id: ST-DLY-11
+  name: Keeping my clothes on and my hands out of my pants
+  group: Daily living and self-care
+  source: reference_stories
+  situation_domain: SD-DLY
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  notes: 'Younger-child version of ST-TEN-02 (which starts at age 10): the reference set has stories on this written
+    for preschool and early primary children. Body privacy: therapist review required. Matter-of-fact, never shaming.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 4
+    reference_scenarios: 4
+    publishers: 2
+    nearest_existing_targets:
+    - ST-TEN-02
+    - ST-SAF-04
+    analysis_candidate_ids: []
+    story_ids:
+    - watson_institute-078
+    - watson_institute-079
+    - happylearners-064-a
+    - happylearners-064-b
+- id: ST-HLT-04
+  name: Injections and blood tests
+  group: Health and therapy visits
+  source: reference_stories
+  situation_domain: SD-HLT
+  assessment_skills:
+    core: []
+    supporting:
+    - SH-04
+  min_age: 3
+  max_age: 17
+  notes: Be honest that it may hurt briefly.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 3
+    publishers: 1
+    nearest_existing_targets:
+    - ST-HLT-01
+    analysis_candidate_ids:
+    - NEW-37
+    story_ids:
+    - happylearners-045-a
+    - happylearners-045-b
+    - happylearners-048-a
+    - happylearners-048-b
+    - happylearners-048-c
+- id: ST-HLT-05
+  name: Understanding my diagnosis or health condition
+  group: Health and therapy visits
+  source: reference_stories
+  situation_domain: SD-HLT
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  notes: Therapist review required. Only for a condition the profile confirms and the family has already told the
+    child about; use identity-affirming language.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 2
+    publishers: 2
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-36
+    story_ids:
+    - watson_institute-001
+    - happylearners-044-a
+    - happylearners-044-b
+- id: ST-COM-05
+  name: Fun outings and school trips
+  group: Community outings
+  source: reference_stories
+  situation_domain: SD-COM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: Cinema, bowling, theme parks, class trips. No brand or venue names.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 5
+    publishers: 4
+    nearest_existing_targets:
+    - ST-COM-04
+    - ST-SEN-02
+    analysis_candidate_ids:
+    - NEW-32
+    story_ids:
+    - watson_institute-192
+    - easysocialstories_com-001
+    - abaresources-029
+    - autism_society_fl-004
+    - autism_society_fl-005
+- id: ST-SCH-06
+  name: Raising my hand and waiting my turn to speak
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting:
+    - SC-24
+  min_age: 3
+  max_age: 13
+  notes: 'Modality-aware: a hand, a card or an AAC signal all count as asking for a turn.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 10
+    reference_scenarios: 8
+    publishers: 4
+    nearest_existing_targets:
+    - ST-SOC-05
+    analysis_candidate_ids:
+    - NEW-23
+    story_ids:
+    - watson_institute-052
+    - watson_institute-057
+    - watson_institute-093
+    - watson_institute-099
+    - watson_institute-124
+    - abaresources-017
+    - at_udl-031
+    - happylearners-012-a
+    - happylearners-012-b
+    - happylearners-012-c
+- id: ST-SCH-07
+  name: Working quietly in class
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting:
+    - VO-01
+  min_age: 3
+  max_age: 13
+  notes: 'About talking, singing or making sounds during work time. Vocal stims are not misbehaviour: offer a place
+    or time for them, do not ban them.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 7
+    reference_scenarios: 5
+    publishers: 2
+    nearest_existing_targets:
+    - ST-SOC-07
+    analysis_candidate_ids:
+    - NEW-24
+    story_ids:
+    - watson_institute-042
+    - watson_institute-045
+    - watson_institute-089
+    - watson_institute-090
+    - watson_institute-097
+    - watson_institute-098
+    - at_udl-012
+- id: ST-SCH-08
+  name: Doing my school work
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  notes: Starting, staying with it and finishing, including work that is boring or already known, and catching up
+    after absence.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 12
+    reference_scenarios: 11
+    publishers: 2
+    nearest_existing_targets:
+    - ST-CON-07
+    analysis_candidate_ids:
+    - NEW-25
+    story_ids:
+    - watson_institute-024
+    - watson_institute-026
+    - watson_institute-027
+    - watson_institute-028
+    - watson_institute-029
+    - watson_institute-034
+    - watson_institute-035
+    - watson_institute-037
+    - watson_institute-053
+    - watson_institute-054
+    - watson_institute-055
+    - abaresources-013
+- id: ST-SCH-09
+  name: Homework
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 4
+    reference_scenarios: 3
+    publishers: 1
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-26
+    story_ids:
+    - happylearners-066-a
+    - happylearners-066-b
+    - happylearners-066-c
+    - happylearners-066-d
+- id: ST-SCH-10
+  name: Walking inside school
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  notes: Corridors, stairs and moving as a class.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 4
+    publishers: 3
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-20
+    story_ids:
+    - abaresources-009
+    - abaresources-010
+    - at_udl-037
+    - happylearners-069-a
+    - happylearners-069-b
+- id: ST-SCH-11
+  name: Joining in at circle time and group lessons
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting:
+    - LR-02
+    - MI-01
+  min_age: 3
+  max_age: 9
+  notes: Do not require sitting still or a fixed posture; allow movement breaks, a fidget or a preferred seat.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 5
+    publishers: 3
+    nearest_existing_targets:
+    - ST-PLY-06
+    analysis_candidate_ids:
+    - NEW-27
+    story_ids:
+    - watson_institute-030
+    - watson_institute-032
+    - abaresources-011
+    - abaresources-016
+    - csefel_vanderbilt-003
+- id: ST-SCH-12
+  name: People at school and their jobs
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 13
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 3
+    reference_scenarios: 3
+    publishers: 1
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-28
+    story_ids:
+    - watson_institute-018
+    - watson_institute-019
+    - watson_institute-020
+- id: ST-SCH-13
+  name: My school day routine
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  notes: Getting ready, arriving, and going home.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 7
+    reference_scenarios: 7
+    publishers: 4
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-29
+    story_ids:
+    - watson_institute-050
+    - watson_institute-178
+    - abaresources-005
+    - at_udl-002
+    - at_udl-017
+    - at_udl-036
+    - csefel_vanderbilt-002
+- id: ST-SCH-14
+  name: School uniform and changing for PE
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 17
+  notes: 'Changing in a shared room: privacy and body safety apply.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 4
+    publishers: 2
+    nearest_existing_targets:
+    - ST-DLY-02
+    - ST-SEN-05
+    analysis_candidate_ids:
+    - NEW-62
+    story_ids:
+    - happylearners_info-006
+    - happylearners-052-b
+    - happylearners-052-c
+    - happylearners-071-a
+    - happylearners-071-b
+- id: ST-SCH-15
+  name: Using classroom materials
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: 'draft - needs therapist review (thin evidence: 1 reference story)'
+  evidence:
+    reference_stories: 1
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-59
+    story_ids:
+    - watson_institute-022
+- id: ST-SCH-16
+  name: Doing my own work
+  group: School and learning
+  source: reference_stories
+  situation_domain: SD-SCH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  notes: Copying and cheating, and what to do instead when work is hard.
+  status: 'draft - needs therapist review (thin evidence: 1 reference story)'
+  evidence:
+    reference_stories: 1
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-SCH-03
+    analysis_candidate_ids:
+    - NEW-61
+    story_ids:
+    - watson_institute-191
+- id: ST-FAM-06
+  name: When my family changes
+  group: Family and home
+  source: reference_stories
+  situation_domain: SD-FAM
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: Parents living apart and other changes in who lives at home. Therapist review required; only when the profile
+    says so.
+  status: 'draft - needs therapist review (thin evidence: 1 reference story)'
+  evidence:
+    reference_stories: 1
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-FAM-03
+    analysis_candidate_ids:
+    - NEW-55
+    story_ids:
+    - abaresources-031
+- id: ST-FRN-06
+  name: Being a good friend
+  group: Friendship and peers
+  source: reference_stories
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: What friends do, noticing who is a real friend, and giving friends space.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 5
+    publishers: 3
+    nearest_existing_targets:
+    - ST-FRN-01
+    analysis_candidate_ids:
+    - NEW-51
+    story_ids:
+    - watson_institute-130
+    - watson_institute-135
+    - watson_institute-136
+    - abaresources-027
+    - csefel_vanderbilt-004
+- id: ST-FRN-07
+  name: When a classmate is upset or does things differently
+  group: Friendship and peers
+  source: reference_stories
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting:
+    - TM-01
+    - TM-03
+  min_age: 3
+  max_age: 17
+  notes: A peer who is having a hard day, is anxious, stims, or is being corrected by the teacher.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 6
+    reference_scenarios: 6
+    publishers: 2
+    nearest_existing_targets:
+    - ST-UND-03
+    analysis_candidate_ids:
+    - NEW-34
+    story_ids:
+    - watson_institute-025
+    - watson_institute-059
+    - watson_institute-125
+    - watson_institute-128
+    - happylearners-027-b
+    - happylearners-074-d
+- id: ST-FRN-08
+  name: Being kind instead of teasing
+  group: Friendship and peers
+  source: reference_stories
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting:
+    - TM-03
+  min_age: 6
+  max_age: 17
+  notes: 'The child''s own teasing, bullying or comments about bodies (ST-FRN-04 covers being on the receiving end).
+    Non-shaming: explain the effect on the other person and what to do instead.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 6
+    reference_scenarios: 5
+    publishers: 2
+    nearest_existing_targets:
+    - ST-FRN-04
+    analysis_candidate_ids:
+    - NEW-50
+    story_ids:
+    - watson_institute-060
+    - watson_institute-127
+    - happylearners-078-c
+    - happylearners-080-a
+    - happylearners-080-b
+    - happylearners-082-c
+- id: ST-FRN-09
+  name: Hugs, kisses and touching other people
+  group: Friendship and peers
+  source: reference_stories
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 17
+  notes: 'Body safety: therapist review required. Consent goes both ways. Greeting customs come from the profile
+    ({greeting}).'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 4
+    reference_scenarios: 4
+    publishers: 2
+    nearest_existing_targets:
+    - ST-FRN-05
+    - ST-SAF-04
+    analysis_candidate_ids:
+    - NEW-44
+    story_ids:
+    - watson_institute-168
+    - watson_institute-176
+    - happylearners-086-a
+    - happylearners-086-b
+- id: ST-FRN-10
+  name: Telling tales or telling an adult
+  group: Friendship and peers
+  source: reference_stories
+  situation_domain: SD-FRN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 6
+  max_age: 13
+  notes: 'Must never discourage reporting: anything unsafe, hurtful or worrying is always told to a trusted adult.'
+  status: 'draft - needs therapist review (thin evidence: 1 reference story)'
+  evidence:
+    reference_stories: 1
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets:
+    - ST-FRN-04
+    analysis_candidate_ids:
+    - NEW-48
+    story_ids:
+    - happylearners-024-b
+- id: ST-SAF-06
+  name: Staying with my adult
+  group: Safety
+  source: reference_stories
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting:
+    - SC-20
+  min_age: 3
+  max_age: 13
+  notes: Staying in the room or with the group, and asking before leaving.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 4
+    publishers: 4
+    nearest_existing_targets:
+    - ST-SAF-01
+    - ST-SOC-04
+    analysis_candidate_ids:
+    - NEW-19
+    story_ids:
+    - watson_institute-033
+    - at_udl-024
+    - csefel_vanderbilt-005
+    - happylearners-089-a
+    - happylearners-089-b
+- id: ST-SAF-07
+  name: Wearing a seatbelt
+  group: Safety
+  source: reference_stories
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 2
+    publishers: 1
+    nearest_existing_targets:
+    - ST-COM-03
+    analysis_candidate_ids:
+    - NEW-56
+    story_ids:
+    - happylearners-095-a
+    - happylearners-095-b
+- id: ST-SAF-08
+  name: Hot and dangerous things
+  group: Safety
+  source: reference_stories
+  situation_domain: SD-SAF
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 9
+  status: 'draft - needs therapist review (thin evidence: 1 reference story)'
+  evidence:
+    reference_stories: 1
+    reference_scenarios: 1
+    publishers: 1
+    nearest_existing_targets: []
+    analysis_candidate_ids:
+    - NEW-57
+    story_ids:
+    - watson_institute-173
+- id: ST-TEN-05
+  name: Body odour and deodorant
+  group: Growing up (adolescence)
+  source: reference_stories
+  situation_domain: SD-TEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  notes: Matter-of-fact, never shaming.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 5
+    reference_scenarios: 4
+    publishers: 3
+    nearest_existing_targets:
+    - ST-TEN-01
+    analysis_candidate_ids:
+    - NEW-41
+    story_ids:
+    - tinsnips_org-001
+    - happylearners_info-008
+    - happylearners-050-b
+    - happylearners-050-c
+    - happylearners-050-d
+- id: ST-TEN-06
+  name: Boyfriends, girlfriends and crushes
+  group: Growing up (adolescence)
+  source: reference_stories
+  situation_domain: SD-TEN
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 10
+  max_age: 17
+  notes: 'Friendship versus romantic interest. Strongly dependent on family and culture: therapist and family review
+    required.'
+  status: 'draft - needs therapist review (thin evidence: 2 reference stories)'
+  evidence:
+    reference_stories: 2
+    reference_scenarios: 2
+    publishers: 1
+    nearest_existing_targets:
+    - ST-FRN-01
+    analysis_candidate_ids:
+    - NEW-43
+    story_ids:
+    - watson_institute-133
+    - watson_institute-199
+- id: ST-BEH-01
+  name: Keeping my hands, feet and teeth to myself
+  group: Behaviour and self-control
+  source: reference_stories
+  situation_domain: SD-BEH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  notes: Hitting, kicking, biting and spitting. Start from the feeling or need behind it and give replacement actions.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 12
+    reference_scenarios: 6
+    publishers: 3
+    nearest_existing_targets:
+    - ST-EMO-01
+    analysis_candidate_ids:
+    - NEW-16
+    story_ids:
+    - watson_institute-172
+    - happylearners_info-001
+    - happylearners-079-b
+    - happylearners-079-c
+    - happylearners-084-a
+    - happylearners-084-b
+    - happylearners-084-c
+    - happylearners-084-d
+    - happylearners-085-a
+    - happylearners-085-b
+    - happylearners-090-a
+    - happylearners-090-b
+- id: ST-BEH-02
+  name: Looking after things
+  group: Behaviour and self-control
+  source: reference_stories
+  situation_domain: SD-BEH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  notes: Throwing and breaking things, by accident or when upset, and putting it right afterwards.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 7
+    reference_scenarios: 4
+    publishers: 1
+    nearest_existing_targets:
+    - ST-EMO-01
+    - ST-EMO-04
+    analysis_candidate_ids:
+    - NEW-17
+    story_ids:
+    - happylearners-081-a
+    - happylearners-081-b
+    - happylearners-081-c
+    - happylearners-081-d
+    - happylearners-093-a
+    - happylearners-093-b
+    - happylearners-093-c
+- id: ST-BEH-03
+  name: Choosing kind words
+  group: Behaviour and self-control
+  source: reference_stories
+  situation_domain: SD-BEH
+  assessment_skills:
+    core: []
+    supporting:
+    - SC-25
+  min_age: 3
+  max_age: 17
+  notes: Swearing and hurtful words, and what to say instead.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 10
+    reference_scenarios: 7
+    publishers: 5
+    nearest_existing_targets:
+    - ST-EMO-01
+    analysis_candidate_ids:
+    - NEW-18
+    story_ids:
+    - watson_institute-017
+    - watson_institute-109
+    - watson_institute-110
+    - watson_institute-121
+    - happylearners_info-007
+    - abaresources-021
+    - at_udl-021
+    - happylearners-092-a
+    - happylearners-092-b
+    - happylearners-092-d
+- id: ST-BEH-04
+  name: Following rules and being respectful to adults
+  group: Behaviour and self-control
+  source: reference_stories
+  situation_domain: SD-BEH
+  assessment_skills:
+    core: []
+    supporting:
+    - LR-02
+  min_age: 3
+  max_age: 17
+  notes: 'Explain why a rule exists. Respect must not mean obeying every adult: unsafe requests are refused and
+    reported.'
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 7
+    reference_scenarios: 6
+    publishers: 3
+    nearest_existing_targets:
+    - ST-CON-07
+    analysis_candidate_ids:
+    - NEW-22
+    story_ids:
+    - watson_institute-041
+    - watson_institute-061
+    - watson_institute-081
+    - at_udl-004
+    - at_udl-015
+    - happylearners-008-a
+    - happylearners-008-b
+- id: ST-BEH-05
+  name: The right time for my favourite activity
+  group: Behaviour and self-control
+  source: reference_stories
+  situation_domain: SD-BEH
+  assessment_skills:
+    core: []
+    supporting: []
+  min_age: 3
+  max_age: 13
+  notes: Drawing, singing, videos or toys during lessons. The interest is valued; the story is about when and where.
+  status: draft - needs therapist review
+  evidence:
+    reference_stories: 6
+    reference_scenarios: 5
+    publishers: 2
+    nearest_existing_targets:
+    - ST-TRN-02
+    analysis_candidate_ids:
+    - NEW-31
+    story_ids:
+    - watson_institute-047
+    - watson_institute-067
+    - watson_institute-071
+    - watson_institute-072
+    - watson_institute-085
+    - at_udl-001
+situation_domains:
+- id: SD-TRN
+  name: Transitions and changes in routine
+  story_targets:
+  - ST-TRN-05
+  - ST-TRN-06
+- id: SD-EMO
+  name: Feelings and coping
+  story_targets:
+  - ST-EMO-06
+  - ST-EMO-07
+  - ST-EMO-08
+  - ST-EMO-09
+  - ST-EMO-10
+  - ST-EMO-11
+  - ST-EMO-12
+  - ST-EMO-13
+  - ST-EMO-14
+  - ST-EMO-15
+- id: SD-SEN
+  name: Sensory situations
+  story_targets:
+  - ST-SEN-06
+  - ST-SEN-07
+  - ST-SEN-08
+- id: SD-DLY
+  name: Daily living and self-care
+  story_targets:
+  - ST-DLY-06
+  - ST-DLY-07
+  - ST-DLY-08
+  - ST-DLY-09
+  - ST-DLY-10
+  - ST-DLY-11
+- id: SD-HLT
+  name: Health and therapy visits
+  story_targets:
+  - ST-HLT-04
+  - ST-HLT-05
+- id: SD-COM
+  name: Community outings
+  story_targets:
+  - ST-COM-05
+- id: SD-SCH
+  name: School and learning
+  story_targets:
+  - ST-SCH-06
+  - ST-SCH-07
+  - ST-SCH-08
+  - ST-SCH-09
+  - ST-SCH-10
+  - ST-SCH-11
+  - ST-SCH-12
+  - ST-SCH-13
+  - ST-SCH-14
+  - ST-SCH-15
+  - ST-SCH-16
+- id: SD-FAM
+  name: Family and home
+  story_targets:
+  - ST-FAM-06
+- id: SD-FRN
+  name: Friendship and peers
+  story_targets:
+  - ST-FRN-06
+  - ST-FRN-07
+  - ST-FRN-08
+  - ST-FRN-09
+  - ST-FRN-10
+- id: SD-SAF
+  name: Safety
+  story_targets:
+  - ST-SAF-06
+  - ST-SAF-07
+  - ST-SAF-08
+  notes: 'Body safety and emergencies: therapist review required; use {emergency_number}.'
+- id: SD-TEN
+  name: Growing up (adolescence)
+  story_targets:
+  - ST-TEN-05
+  - ST-TEN-06
+  notes: Therapist review required; puberty stories may need gender-specific variants.
+- id: SD-BEH
+  name: Behaviour and self-control
+  story_targets:
+  - ST-BEH-01
+  - ST-BEH-02
+  - ST-BEH-03
+  - ST-BEH-04
+  - ST-BEH-05
+  notes: New domain. Start from the feeling or need behind the behaviour, give replacement actions and describe
+    what the child CAN do; never threaten consequences or shame. Therapist review required.
+seed_vocab:
+  settings:
+  - school corridor
+  - school gate
+  - dentist's clinic
+  - school toilets
+  - holiday accommodation
+  - school office
+  - hairdresser or barber
+  - school gym
+  - theme park
+  - school changing room
+  partners:
+  - dentist
+  - substitute teacher
+  triggers:
+  - a body need or discomfort
+  - a task they dislike or find hard
+  - someone else's behaviour
+  - a strong feeling
+  - someone being unkind
+  - touching and closeness
+  - not knowing what to say or do
+  - a planned change or transition
+  - an urge to move or make sounds
+  - wanting to speak straight away
+  - a different opinion or belief
+  - stopping something enjoyable
+  - not being first or chosen
+  - wanting to leave
+  - loss or separation
+  - a suspicious message or post
+  - unfamiliar food
+  - being asked about something they did
+  - a medical procedure
+  - a rule they dislike
+  - having to share
+seed_vocab_evidence:
+  settings:
+    school corridor: 11
+    school gate: 4
+    dentist's clinic: 4
+    school toilets: 4
+    holiday accommodation: 3
+    school office: 3
+    hairdresser or barber: 2
+    school gym: 2
+    theme park: 2
+    school changing room: 2
+    workplace: 1
+    new school: 1
+    after-school club: 1
+    aquarium: 1
+    school hall: 1
+    street: 1
+    public toilets: 1
+    bowling alley: 1
+    cinema: 1
+    car: 1
+    friend's house: 1
+  partners:
+    dentist: 4
+    substitute teacher: 2
+    boss: 1
+    hairdresser: 1
+    school psychologist: 1
+    principal: 1
+  triggers:
+    a body need or discomfort: 37
+    a task they dislike or find hard: 26
+    someone else's behaviour: 24
+    a strong feeling: 22
+    someone being unkind: 16
+    touching and closeness: 16
+    not knowing what to say or do: 15
+    a planned change or transition: 15
+    an urge to move or make sounds: 14
+    wanting to speak straight away: 14
+    a different opinion or belief: 13
+    stopping something enjoyable: 11
+    not being first or chosen: 11
+    wanting to leave: 11
+    loss or separation: 7
+    a suspicious message or post: 6
+    unfamiliar food: 6
+    being asked about something they did: 5
+    a medical procedure: 5
+    a rule they dislike: 5
+    having to share: 2
+assessment_skills: []
+held_candidates:
+- name: Thoughts of suicide or self-harm
+  group: Feelings and coping
+  reason: Safeguarding topic. A generated, personalised story is not a safe response to a child who has these thoughts;
+    this needs a clinician and the organisation's safeguarding procedure.
+  analysis_candidate_id: NEW-09
+  reference_stories: 2
+  story_ids:
+  - happylearners-040-a
+  - happylearners-040-b
+- name: Sexuality and gender identity
+  group: Growing up (adolescence)
+  reason: Depends on the law, culture and family where the stories are used (the source page itself carries a notice
+    saying so). Needs an explicit decision by the team and a therapist before any scenario is generated.
+  analysis_candidate_id: NEW-42
+  reference_stories: 4
+  story_ids:
+  - happylearners-049-b
+  - happylearners-049-c
+  - happylearners-049-d
+  - happylearners-049-e
+existing_targets_with_reference_stories:
+- id: ST-ASK-01
+  name: Asking for what I want
+  reference_stories: 4
+  reference_scenarios: 4
+- id: ST-ASK-02
+  name: Asking for help
+  reference_stories: 6
+  reference_scenarios: 5
+- id: ST-ASK-03
+  name: Asking for a break
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-ASK-05
+  name: Asking questions to find out what is happening
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-ASK-06
+  name: Saying no or stop politely
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-ASK-07
+  name: Telling someone I need the toilet
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-ASK-09
+  name: Telling someone when I am hurt or feel unwell
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-SOC-01
+  name: Saying hello and goodbye
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-SOC-03
+  name: Saying please and thank you
+  reference_stories: 4
+  reference_scenarios: 2
+- id: ST-SOC-05
+  name: Getting someone's attention politely
+  reference_stories: 9
+  reference_scenarios: 6
+- id: ST-SOC-06
+  name: Giving and receiving compliments
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-SOC-07
+  name: Using the right voice volume
+  reference_stories: 10
+  reference_scenarios: 8
+- id: ST-SOC-08
+  name: Talking differently to different people
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-CON-01
+  name: Starting a conversation
+  reference_stories: 5
+  reference_scenarios: 4
+- id: ST-CON-02
+  name: Having a back-and-forth conversation
+  reference_stories: 4
+  reference_scenarios: 4
+- id: ST-CON-03
+  name: Telling someone about my day
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-CON-07
+  name: Listening to instructions
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-CON-08
+  name: Answering when someone asks me a question
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-UND-03
+  name: Other people can think and feel differently from me
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-UND-04
+  name: When people do not mean exactly what they say
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-UND-05
+  name: When someone is not telling the truth
+  reference_stories: 4
+  reference_scenarios: 4
+- id: ST-PLY-03
+  name: Playing together
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-TRN-01
+  name: When plans change
+  reference_stories: 8
+  reference_scenarios: 6
+- id: ST-TRN-02
+  name: Stopping a fun activity to do something else
+  reference_stories: 3
+  reference_scenarios: 2
+- id: ST-TRN-03
+  name: Starting at a new school or class
+  reference_stories: 7
+  reference_scenarios: 6
+- id: ST-EMO-01
+  name: What I can do when I feel angry
+  reference_stories: 21
+  reference_scenarios: 18
+- id: ST-EMO-02
+  name: Feeling disappointed
+  reference_stories: 3
+  reference_scenarios: 1
+- id: ST-EMO-03
+  name: Waiting
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-EMO-04
+  name: Making mistakes is OK
+  reference_stories: 3
+  reference_scenarios: 3
+- id: ST-EMO-05
+  name: Feeling worried about something new
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-SEN-01
+  name: Loud sounds
+  reference_stories: 7
+  reference_scenarios: 4
+- id: ST-SEN-03
+  name: Getting a haircut
+  reference_stories: 3
+  reference_scenarios: 2
+- id: ST-SEN-04
+  name: Trying a new food
+  reference_stories: 4
+  reference_scenarios: 3
+- id: ST-DLY-01
+  name: Brushing my teeth
+  reference_stories: 4
+  reference_scenarios: 2
+- id: ST-DLY-02
+  name: Getting dressed
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-DLY-03
+  name: Bath or shower time
+  reference_stories: 2
+  reference_scenarios: 1
+- id: ST-DLY-04
+  name: Bedtime
+  reference_stories: 8
+  reference_scenarios: 6
+- id: ST-DLY-05
+  name: Washing my hands
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-HLT-01
+  name: Visiting the doctor
+  reference_stories: 3
+  reference_scenarios: 3
+- id: ST-HLT-02
+  name: Visiting the dentist
+  reference_stories: 5
+  reference_scenarios: 4
+- id: ST-COM-01
+  name: Going shopping
+  reference_stories: 2
+  reference_scenarios: 1
+- id: ST-COM-03
+  name: Travelling by {transport}
+  reference_stories: 7
+  reference_scenarios: 6
+- id: ST-COM-04
+  name: Going on a long journey
+  reference_stories: 5
+  reference_scenarios: 3
+- id: ST-SCH-02
+  name: When my usual teacher is away
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-SCH-03
+  name: Tests and exams
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-SCH-04
+  name: School events and assemblies
+  reference_stories: 3
+  reference_scenarios: 2
+- id: ST-SCH-05
+  name: Break time and lunch time
+  reference_stories: 11
+  reference_scenarios: 10
+- id: ST-FRN-01
+  name: Making a friend
+  reference_stories: 2
+  reference_scenarios: 2
+- id: ST-FRN-03
+  name: Disagreeing with a friend
+  reference_stories: 2
+  reference_scenarios: 1
+- id: ST-FRN-04
+  name: When someone is unkind to me
+  reference_stories: 5
+  reference_scenarios: 4
+- id: ST-FRN-05
+  name: Personal space
+  reference_stories: 7
+  reference_scenarios: 6
+- id: ST-SAF-04
+  name: My body belongs to me
+  reference_stories: 1
+  reference_scenarios: 1
+- id: ST-SAF-05
+  name: Fire drills and emergencies
+  reference_stories: 4
+  reference_scenarios: 4
+- id: ST-CEL-01
+  name: Going to a {celebration}
+  reference_stories: 5
+  reference_scenarios: 5
+- id: ST-TEN-01
+  name: My body is changing
+  reference_stories: 4
+  reference_scenarios: 4
+- id: ST-TEN-02
+  name: Private and public
+  reference_stories: 4
+  reference_scenarios: 4
+- id: ST-TEN-03
+  name: Using phones and messages safely
+  reference_stories: 5
+  reference_scenarios: 4
