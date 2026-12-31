@@ -747,11 +747,52 @@ class Job:
 STORY_ID_RE = re.compile(r"^STORY-L(?P<learner>\d+)-(?P<scenario>.+)$")
 
 
-def generate(job: Job, model: LLMModel) -> Story | None:
+def prepare(job: Job) -> tuple[Readability, Voice, str]:
+    """Readability targets, voice and prompt for a job."""
     word_range = job.profile.functionalWordRange
     targets = readability_targets(job.profile.age, word_range.value if word_range else None)
     voice = job.voice
-    prompt = build_prompt(job.profile, job.scenario, targets, voice)
+    return targets, voice, build_prompt(job.profile, job.scenario, targets, voice)
+
+
+def make_story(
+    job: Job,
+    response: StoryResponse,
+    targets: Readability,
+    voice: Voice,
+    model: str,
+    attempt: int,
+) -> Story:
+    return Story(
+        id=job.story_id,
+        learner_id=job.learner_id,
+        learner_name=job.profile.name,
+        scenario_id=job.scenario.id,
+        seed_id=job.scenario.seed_id,
+        story_target_id=story_target_id(job.scenario),
+        request=job.scenario.request,
+        title=response.title.strip(),
+        pages=[p.strip() for p in response.pages if p.strip()],
+        coaching_sentence=(response.coaching_sentence or "").strip() or None,
+        perspective=voice.perspective,
+        opening=voice.opening,
+        readability=asdict(targets),
+        scenario_review_flags=job.scenario.review_flags,
+        model=model,
+        attempts=attempt,
+    )
+
+
+def rejection_feedback(issues: list[str]) -> str:
+    return (
+        "\n### YOUR PREVIOUS ANSWER WAS REJECTED\n"
+        + "\n".join(f"- {i}" for i in issues)
+        + "\nWrite a new story that fixes these problems and follows every rule above.\n"
+    )
+
+
+def generate(job: Job, model: LLMModel) -> Story | None:
+    targets, voice, prompt = prepare(job)
     feedback = ""
     api_failures = 0
     for attempt in range(1, ATTEMPTS + 1):
@@ -777,33 +818,12 @@ def generate(job: Job, model: LLMModel) -> Story | None:
             continue
         issues = problems(response, targets, voice)
         if not issues:
-            return Story(
-                id=job.story_id,
-                learner_id=job.learner_id,
-                learner_name=job.profile.name,
-                scenario_id=job.scenario.id,
-                seed_id=job.scenario.seed_id,
-                story_target_id=story_target_id(job.scenario),
-                request=job.scenario.request,
-                title=response.title.strip(),
-                pages=[p.strip() for p in response.pages if p.strip()],
-                coaching_sentence=(response.coaching_sentence or "").strip() or None,
-                perspective=voice.perspective,
-                opening=voice.opening,
-                readability=asdict(targets),
-                scenario_review_flags=job.scenario.review_flags,
-                model=model,
-                attempts=attempt,
-            )
+            return make_story(job, response, targets, voice, model, attempt)
         print(
             f"  {job.story_id} attempt {attempt}/{ATTEMPTS} rejected: {'; '.join(issues)}",
             file=sys.stderr,
         )
-        feedback = (
-            "\n### YOUR PREVIOUS ANSWER WAS REJECTED\n"
-            + "\n".join(f"- {i}" for i in issues)
-            + "\nWrite a new story that fixes these problems and follows every rule above.\n"
-        )
+        feedback = rejection_feedback(issues)
     return None
 
 

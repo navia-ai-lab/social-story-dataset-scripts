@@ -1,3 +1,4 @@
+import functools
 import random
 import json
 import time
@@ -6,8 +7,9 @@ from typing import Any, Literal, TypeVar
 from fabula_dataset.config import config
 from google import genai
 from google.genai import types
+import httpx
 from pydantic import BaseModel
-from openai import OpenAI
+from openai import AsyncOpenAI, DefaultAsyncHttpxClient, OpenAI
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -89,25 +91,34 @@ def call_gemini(prompt: str, response_schema: type[T] | None = None) -> T | str 
     return None
 
 
+FANAR_BASE_URL = "https://ai-models-gw.fanar.qcri.org/v1"
+FANAR_MODEL = "gemini-3.8-flash"
+
+
+@functools.cache
+def _json_instructions(response_schema: type[BaseModel]) -> str:
+    json_schema = json.dumps(response_schema.model_json_schema(), indent=2)
+    return (
+        f"Respond ONLY with a single valid JSON object matching this exact schema:\n\n{json_schema}\n\n"
+        f"No other text should be present in the response, return only the json object without any markdown formatting. "
+        f"Avoid surrounding the json in backticks or '```json```'. Simply return the raw json."
+    )
+
+
+def with_json_instructions(prompt: str, response_schema: type[BaseModel]) -> str:
+    return f"{prompt}\n{_json_instructions(response_schema)}"
+
+
 def call_fanar_gateway(
     prompt: str, response_schema: type[T] | None = None
 ) -> T | str | None:
     if response_schema:
-        json_schema = json.dumps(response_schema.model_json_schema(), indent=2)
-        prompt = (
-            f"{prompt}\n"
-            f"Respond ONLY with a single valid JSON object matching this exact schema:\n\n{json_schema}\n\n"
-            f"No other text should be present in the response, return only the json object without any markdown formatting. "
-            f"Avoid surrounding the json in backticks or '```json```'. Simply return the raw json."
-        )
+        prompt = with_json_instructions(prompt, response_schema)
 
-    client = OpenAI(
-        base_url="https://ai-models-gw.fanar.qcri.org/v1",
-        api_key=config.google_gemini_api_key,
-    )
+    client = OpenAI(base_url=FANAR_BASE_URL, api_key=config.google_gemini_api_key)
 
     response = client.chat.completions.create(
-        model="gemini-3.8-flash",
+        model=FANAR_MODEL,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.2,
         seed=random.randint(0, 2**31 - 1),
@@ -123,6 +134,43 @@ def call_fanar_gateway(
     if response_schema:
         return response_schema.model_validate_json(content)
     return content
+
+
+def make_async_fanar_client(
+    max_connections: int, timeout: float = 600, base_url: str = FANAR_BASE_URL
+) -> AsyncOpenAI:
+    """One long-lived client for many concurrent calls (connection pool sized to match).
+
+    Retries are left to the caller (max_retries=0) so every failed call is visible to it.
+    """
+    return AsyncOpenAI(
+        base_url=base_url,
+        api_key=config.google_gemini_api_key or "unused",
+        max_retries=0,
+        timeout=timeout,
+        http_client=DefaultAsyncHttpxClient(
+            limits=httpx.Limits(
+                max_connections=max_connections, max_keepalive_connections=max_connections
+            ),
+            timeout=timeout,
+        ),
+    )
+
+
+async def acall_fanar_gateway(
+    client: AsyncOpenAI, prompt: str, response_schema: type[T]
+) -> T | None:
+    """Async version of call_fanar_gateway (same model, prompt suffix and settings)."""
+    response = await client.chat.completions.create(
+        model=FANAR_MODEL,
+        messages=[{"role": "user", "content": with_json_instructions(prompt, response_schema)}],
+        temperature=0.2,
+        seed=random.randint(0, 2**31 - 1),
+    )
+    content = response.choices[0].message.content
+    if not content:
+        return None
+    return response_schema.model_validate_json(content)
 
 
 def call_openrouter(
